@@ -47,6 +47,7 @@ export function ParallaxLayer({ children, speed = 0.12, className = "" }: Parall
   return (
     <div ref={ref} className={className}>
       <div
+        className="relative w-full h-full"
         style={{
           transform: `translate3d(0, ${offsetY.toFixed(1)}px, 0)`,
           willChange: "transform",
