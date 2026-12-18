@@ -35,6 +35,7 @@ export default function ProfilePage() {
   const [rules, setRules] = useState<
     Array<{ dimension: string; criterion_key: string; expected_value: string; importance: string }>
   >([]);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
 
   async function loadAll() {
     setLoading(true);
@@ -57,6 +58,7 @@ export default function ProfilePage() {
       );
       setCompleteness(Number(d.profile?.completeness_score || 0));
       setQualityTips(d.qualityTips || []);
+      setAvatarUrl(d.media?.[0]?.url ? String(d.media[0].url) : null);
     }
     if (cRes.ok) {
       const c = await cRes.json();
@@ -168,16 +170,25 @@ export default function ProfilePage() {
     <AppShell>
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="font-display text-2xl font-extrabold">
-              Ton profil prend forme.
-            </h1>
-            <p className="text-xs text-[#666B75]">
-              Complété à <strong className="text-[#111111] tabular-nums">{completeness}%</strong> ·
-              Plus tu renseignes d&apos;informations, plus les compatibilités sont précises.
-            </p>
+          <div className="flex items-center gap-3.5 min-w-0">
+            {avatarUrl && (
+              <img
+                src={avatarUrl}
+                alt="Photo de profil"
+                className="w-14 h-14 rounded-2xl object-cover border border-[#E3E6EC] shrink-0 bg-[#111111]"
+              />
+            )}
+            <div className="min-w-0">
+              <h1 className="font-display text-2xl font-extrabold">
+                Ton profil prend forme.
+              </h1>
+              <p className="text-xs text-[#666B75]">
+                Complété à <strong className="text-[#111111] tabular-nums">{completeness}%</strong> ·
+                Plus tu renseignes d&apos;informations, plus les compatibilités sont précises.
+              </p>
+            </div>
           </div>
-          <div className="w-52 h-2.5 rounded-full bg-[#ECEEF2] overflow-hidden">
+          <div className="w-full sm:w-52 h-2.5 rounded-full bg-[#ECEEF2] overflow-hidden">
             <div
               className="h-full bg-[#1B4BFF] transition-all"
               style={{ width: `${completeness}%` }}

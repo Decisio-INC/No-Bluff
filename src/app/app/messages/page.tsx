@@ -158,25 +158,34 @@ export default function MessagesPage() {
                     setActiveConvId(m.conversationId);
                     setActiveMatchId(m.matchId);
                   }}
-                  className={`w-full text-left rounded-2xl p-3.5 transition-colors cursor-pointer ${
+                  className={`w-full text-left rounded-2xl p-3 flex items-center gap-3 transition-colors cursor-pointer ${
                     activeConvId === m.conversationId
                       ? "bg-[#111111] text-white"
                       : "bg-white hover:bg-[#ECEEF2]"
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-sm">{m.partner.displayName}</span>
-                    <span className="text-xs font-extrabold tabular-nums text-[#0E9F6E]">
-                      {m.mutualScore}%
-                    </span>
+                  {m.partner.media?.[0] && (
+                    <img
+                      src={m.partner.media[0].url}
+                      alt={m.partner.displayName}
+                      className="w-11 h-11 rounded-full object-cover shrink-0 bg-[#111111]"
+                    />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-sm truncate">{m.partner.displayName}</span>
+                      <span className="text-xs font-extrabold tabular-nums text-[#0E9F6E] shrink-0">
+                        {m.mutualScore}%
+                      </span>
+                    </div>
+                    <p
+                      className={`text-xs truncate mt-0.5 ${
+                        activeConvId === m.conversationId ? "text-white/70" : "text-[#666B75]"
+                      }`}
+                    >
+                      {m.lastMessage?.body || "C'est réciproque. À vous de jouer."}
+                    </p>
                   </div>
-                  <p
-                    className={`text-xs truncate mt-1 ${
-                      activeConvId === m.conversationId ? "text-white/70" : "text-[#666B75]"
-                    }`}
-                  >
-                    {m.lastMessage?.body || "C'est réciproque. À vous de jouer."}
-                  </p>
                 </button>
               ))
             )}
@@ -190,12 +199,21 @@ export default function MessagesPage() {
             ) : (
               <>
                 <div className="p-4 border-b border-[#E3E6EC] flex flex-wrap items-center justify-between gap-2.5">
-                  <div className="min-w-0">
-                    <div className="font-display font-bold text-base">
-                      {partner.displayName}, {partner.age}
-                    </div>
-                    <div className="text-xs text-[#666B75]">
-                      {partner.approximateArea} · Compatibilité {partner.compatibility?.mutualScore}%
+                  <div className="flex items-center gap-3 min-w-0">
+                    {partner.media?.[0] && (
+                      <img
+                        src={partner.media[0].url}
+                        alt={partner.displayName}
+                        className="w-10 h-10 rounded-full object-cover shrink-0 bg-[#111111]"
+                      />
+                    )}
+                    <div className="min-w-0">
+                      <div className="font-display font-bold text-base truncate">
+                        {partner.displayName}, {partner.age}
+                      </div>
+                      <div className="text-xs text-[#666B75] truncate">
+                        {partner.approximateArea} · {partner.compatibility?.mutualScore}%
+                      </div>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">

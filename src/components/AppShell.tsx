@@ -81,8 +81,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-[#FFFFFF] text-[#111111] pb-24 md:pb-12">
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#E3E6EC]">
-        <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-30 bg-white/92 backdrop-blur-xl border-b border-[#E3E6EC]/80">
+        <div className="max-w-6xl mx-auto px-4 h-14 md:h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-6">
             <Link href="/app">
               <NoBluffLogo size="sm" />
@@ -208,10 +208,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 py-6">{children}</main>
+      <main className="max-w-6xl mx-auto px-3 sm:px-4 pt-3 pb-6 md:py-6">{children}</main>
 
       {/* Mobile Bottom Nav */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-[#E3E6EC] px-2 py-2 flex items-center justify-around">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-xl border-t border-[#E3E6EC] shadow-[0_-8px_32px_rgba(17,17,17,0.06)] px-2 py-2 flex items-center justify-around">
         {navItems.map((item) => {
           const active = pathname === item.href;
           const Icon = item.icon;

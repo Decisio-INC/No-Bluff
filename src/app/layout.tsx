@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Manrope, Newsreader } from "next/font/google";
 import { CookieConsentBanner } from "@/components/CookieConsentBanner";
 import "./globals.css";
@@ -24,8 +24,22 @@ const newsreader = Newsreader({
 
 const siteUrl = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") || "https://no-bluff.vercel.app";
 
+export const viewport: Viewport = {
+  themeColor: "#111111",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  applicationName: "NO BLUFF",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "NO BLUFF",
+  },
   title: {
     default: "NO BLUFF — On arrête de faire semblant. Rencontres & compatibilité réciproque.",
     template: "%s | NO BLUFF",

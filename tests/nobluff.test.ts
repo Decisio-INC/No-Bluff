@@ -7,6 +7,7 @@ import { GET as getHealth } from "@/app/api/health/route";
 import { POST as postWaitlist } from "@/app/api/waitlist/route";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
+import manifest from "@/app/manifest";
 import { createUserSession, getSessionFromToken, revokeSessionByCookie } from "@/lib/auth/session";
 import { moderateUserText } from "@/lib/ai/router";
 import {
@@ -282,6 +283,11 @@ describe("NO BLUFF — Sécurité, Persistance SQLite, Confidentialité & Modér
     const urls = sitemap().map((entry) => entry.url);
     expect(urls.some((u) => u.endsWith("/confidentialite"))).toBe(true);
     expect(urls.some((u) => u.includes("/app"))).toBe(false);
+
+    const pwa = manifest();
+    expect(pwa.display).toBe("standalone");
+    expect(pwa.start_url).toBe("/app");
+    expect((pwa.icons || []).length).toBeGreaterThanOrEqual(2);
   });
 
   it("filtre les bots via honeypot sur /api/waitlist et expose /api/health", async () => {
