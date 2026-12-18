@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { NoBluffLogo } from "@/components/NoBluffLogo";
+import { ParallaxLayer } from "@/components/ParallaxLayer";
 import {
   ArrowRight,
   Check,
@@ -11,7 +12,6 @@ import {
   Lock,
   QrCode,
   ShieldCheck,
-  Sliders,
   Smartphone,
   Sparkles,
   X,
@@ -23,6 +23,7 @@ const INTERACTIVE_SCENARIOS = [
     tab: "Relation sérieuse",
     name: "Camille & Lucas",
     city: "Paris · 4 km",
+    photo: "/images/profiles/lucas.jpg",
     score: 91,
     completeness: 93,
     dealbreakers: 0,
@@ -37,24 +38,26 @@ const INTERACTIVE_SCENARIOS = [
   {
     id: "partial",
     tab: "À clarifier",
-    name: "Camille & Marc",
-    city: "Paris 15e · 6 km",
-    score: 68,
-    completeness: 52,
+    name: "Camille & Thomas",
+    city: "Boulogne · 6 km",
+    photo: "/images/profiles/thomas.jpg",
+    score: 79,
+    completeness: 84,
     dealbreakers: 0,
     dimensions: [
-      { label: "Intentions relationnelles", state: "Compatibles", pct: 74, tone: "text-white" },
-      { label: "Projet familial", state: "À clarifier", pct: null, tone: "text-[#FBBF24]" },
-      { label: "Mode de vie", state: "Compatibles", pct: 80, tone: "text-white" },
-      { label: "Préférences physiques", state: "À clarifier", pct: null, tone: "text-[#FBBF24]" },
+      { label: "Intentions relationnelles", state: "Très compatibles", pct: 100, tone: "text-[#34D399]" },
+      { label: "Projet familial", state: "Très compatibles", pct: 100, tone: "text-[#34D399]" },
+      { label: "Valeurs & rythme", state: "À clarifier", pct: null, tone: "text-[#FBBF24]" },
+      { label: "Proximité géographique", state: "Compatibles", pct: 88, tone: "text-white" },
     ],
     quote: "« Une donnée manquante n'est jamais une incompatibilité : elle reste à clarifier. »",
   },
   {
     id: "nonexcl",
     tab: "Non-exclusif",
-    name: "Inès & Thomas",
+    name: "Inès & Marc",
     city: "Haut-Marais · 5 km",
+    photo: "/images/profiles/ines.jpg",
     score: 34,
     completeness: 85,
     dealbreakers: 1,
@@ -73,7 +76,7 @@ const APPROACH_STEPS = [
     id: "prompts",
     num: "01",
     title: "Des profils qui disent vraiment quelque chose",
-    desc: "Au-delà des photos : prompts éditoriaux, notes vocales, intentions relationnelles et distinction nette entre déclaratif et vérifié.",
+    desc: "Prompts éditoriaux, notes vocales, intentions relationnelles et distinction nette entre déclaratif et vérifié.",
     previewTitle: "Prompt · Transparence",
     previewBody:
       "« Une chose que je préfère clarifier dès le départ : je construis un projet sur Paris et je veux avancer sans ambiguïté. »",
@@ -83,17 +86,17 @@ const APPROACH_STEPS = [
     id: "criteria",
     num: "02",
     title: "Des attentes assumées, sans jugement",
-    desc: "Définis chaque critère comme Souhaité, Préféré, Important ou Indispensable (Dealbreaker). Chacun assume ses préférences dans un cadre adulte.",
+    desc: "Chaque critère est pondéré : Souhaité, Préféré, Important ou Indispensable (Dealbreaker).",
     previewTitle: "Critère · Projet familial",
     previewBody:
-      "Importance réglée sur « Indispensable ». Si l'autre personne n'a pas renseigné le champ, il apparaît « À clarifier », jamais bloqué à tort.",
+      "Importance réglée sur « Indispensable ». Si l'autre n'a pas encore renseigné ce point, il reste « À clarifier ».",
     badge: "Dealbreakers explicites",
   },
   {
     id: "reciprocal",
     num: "03",
-    title: "Une compatibilité calculée dans les deux sens",
-    desc: "NO BLUFF ne calcule pas seulement si A plaît à B, mais si B correspond aussi aux attentes de A — avec un score détaillé par dimension.",
+    title: "Compatibilité calculée dans les deux sens",
+    desc: "NO BLUFF croise tes attentes envers l'autre ET ses attentes envers toi pour afficher un indice clair.",
     previewTitle: "Score mutuel A ↔ B",
     previewBody:
       "Toi → Profil : 91% · Profil → Toi : 89% → Indice réciproque 90%. Vous savez tout de suite pourquoi vous matchez.",
@@ -103,11 +106,35 @@ const APPROACH_STEPS = [
     id: "privacy",
     num: "04",
     title: "Transparence maîtrisée & Privacy by Design",
-    desc: "Tu décides champ par champ ce qui est public, visible après un match ou chiffré en privé. Aucun paiement ne contourne jamais un refus.",
+    desc: "Tu choisis ce qui est public, visible après match ou chiffré en privé. Aucun paiement ne contourne un refus.",
     previewTitle: "Contrôle granulaire",
     previewBody:
-      "Revenus déclaratifs masqués par défaut · Module intime chiffré AES-256-GCM · Export et suppression RGPD en 1 clic.",
+      "Finances masquées par défaut · Module intime chiffré AES-256-GCM · Export et suppression RGPD en 1 clic.",
     badge: "RGPD natif",
+  },
+];
+
+const TESTIMONIAL_STORIES = [
+  {
+    tag: "Relation sérieuse · Paris",
+    quote:
+      "« Plus besoin d'attendre le troisième rendez-vous pour savoir si l'autre veut des enfants ou une relation exclusive. On part sur des bases saines dès le premier café. »",
+    author: "Camille, 31 ans · Architecte d'intérieur (profil démo)",
+    image: "/images/profiles/camille.jpg",
+  },
+  {
+    tag: "Stabilité & Clarté · Paris 16e",
+    quote:
+      "« Rien n'est affiché publiquement sans mon accord, mais quand la vision de vie et la stabilité comptent pour les deux, tout est posé avec respect et transparence. »",
+    author: "Soren, 35 ans · Directeur financier (profil démo)",
+    image: "/images/profiles/soren.jpg",
+  },
+  {
+    tag: "Non-exclusivité assumée · Le Marais",
+    quote:
+      "« Tout est dit honnêtement dès la fiche. On ne fait perdre de temps à personne et chaque échange repose sur des limites claires et un consentement explicite. »",
+    author: "Inès, 29 ans · Directrice artistique (profil démo)",
+    image: "/images/profiles/ines.jpg",
   },
 ];
 
@@ -121,8 +148,8 @@ const FAQS = [
     a: "Une donnée absente n'est jamais assimilée à une incompatibilité ou un dealbreaker. Elle est affichée comme « À clarifier ».",
   },
   {
-    q: "Comment accéder à l'application sur mobile dès aujourd'hui ?",
-    a: "L'application web mobile-first est déjà 100 % fonctionnelle sur iOS, Android et ordinateur (installable sur l'écran d'accueil), et la liste d'attente prépare le déploiement natif App Store / Google Play.",
+    q: "Comment télécharger ou ouvrir NO BLUFF sur mobile ?",
+    a: "L'application web mobile-first est déjà 100 % active sur iOS, Android et navigateur (installable sur écran d'accueil), et la liste d'attente prépare les sorties natives App Store / Google Play.",
   },
   {
     q: "Un Coup de cœur ou abonnement garantit-il une réponse ?",
@@ -133,6 +160,7 @@ const FAQS = [
 export default function LandingPage() {
   const [scenarioIdx, setScenarioIdx] = useState(0);
   const [approachIdx, setApproachIdx] = useState(0);
+  const [storyIdx, setStoryIdx] = useState(0);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
 
@@ -143,6 +171,7 @@ export default function LandingPage() {
 
   const activeScenario = INTERACTIVE_SCENARIOS[scenarioIdx];
   const activeApproach = APPROACH_STEPS[approachIdx];
+  const activeStory = TESTIMONIAL_STORIES[storyIdx];
 
   async function submitWaitlist(e: React.FormEvent) {
     e.preventDefault();
@@ -166,8 +195,8 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-white text-[#111111]">
-      {/* Sticky Top Navigation */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#E3E6EC]">
+      {/* Sticky Top Header */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[#E3E6EC]">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
           <NoBluffLogo size="md" showTagline />
 
@@ -178,11 +207,11 @@ export default function LandingPage() {
             <a href="#compatibilite" className="hover:text-[#1B4BFF] transition-colors">
               Compatibilité
             </a>
+            <a href="#histoires" className="hover:text-[#1B4BFF] transition-colors">
+              Témoignages
+            </a>
             <a href="#offres" className="hover:text-[#1B4BFF] transition-colors">
               Offres
-            </a>
-            <a href="#faq" className="hover:text-[#1B4BFF] transition-colors">
-              FAQ
             </a>
           </nav>
 
@@ -206,166 +235,126 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* Hero Section (Hinge editorial momentum + Bumble clean punch) */}
-      <section className="max-w-6xl mx-auto px-4 pt-12 pb-16 md:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-        <div className="lg:col-span-7 space-y-7">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EEF2FF] text-xs font-bold tracking-wide uppercase text-[#1B4BFF]">
-            <span className="w-2 h-2 rounded-full bg-[#1B4BFF]" />
-            <span>CARTE SUR TABLE · ADULTES 18+</span>
-          </div>
+      {/* 1. Full-Bleed Editorial Parallax Hero (Hinge inspiration + NO BLUFF clarity) */}
+      <section className="relative min-h-[84vh] flex items-end overflow-hidden bg-[#111111]">
+        <ParallaxLayer speed={-0.18} className="absolute inset-0 -top-12 -bottom-12">
+          <img
+            src="/images/hero-terrace.jpg"
+            alt="Rencontre authentique autour d'un café à Paris"
+            className="w-full h-full object-cover object-center opacity-85"
+          />
+        </ParallaxLayer>
+        <div className="absolute inset-0 bg-gradient-to-t from-[#111111] via-[#111111]/45 to-black/25" />
 
-          <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-[-0.04em] leading-[1.03] text-[#111111]">
-            L&apos;app de rencontre conçue pour{" "}
-            <span className="text-[#1B4BFF]">savoir tout de suite.</span>
-          </h1>
+        <div className="relative z-10 max-w-6xl mx-auto w-full px-4 py-14 md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+          <div className="lg:col-span-8 space-y-6 text-white">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur text-xs font-bold tracking-wider uppercase text-white">
+              <span className="w-2 h-2 rounded-full bg-[#1B4BFF]" />
+              <span>NO BLUFF · CARTE SUR TABLE · 18+</span>
+            </div>
 
-          <p className="text-lg md:text-xl text-[#2E3138] max-w-2xl leading-relaxed">
-            Les rencontres sans faux-semblants. Tes attentes, tes critères et votre compatibilité
-            réciproque calculée dans les deux sens — avant même le premier café.
-          </p>
+            <h1 className="font-editorial text-4xl sm:text-6xl md:text-7xl font-medium leading-[1.03] tracking-tight">
+              L&apos;app de rencontre conçue pour{" "}
+              <span className="italic text-[#93C5FD]">ne plus perdre son temps.</span>
+            </h1>
 
-          {/* App Download + Launch CTA Bar */}
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <Link
-              href="/auth"
-              className="inline-flex items-center gap-2.5 px-7 py-4 rounded-full bg-[#1B4BFF] text-white font-bold text-sm hover:bg-[#103BE0] transition-all shadow-lg shadow-[#1B4BFF]/20"
-            >
-              <span>Rejoindre NO BLUFF</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+            <p className="text-base sm:text-lg text-white/85 max-w-2xl leading-relaxed">
+              Ce que tu es. Ce que tu veux. Sans détour. Découvre les personnes avec lesquelles tes
+              attentes correspondent réellement avant même le premier rendez-vous.
+            </p>
 
-            <button
-              type="button"
-              onClick={() => setShowDownloadModal(true)}
-              className="inline-flex items-center gap-2.5 px-6 py-4 rounded-full bg-[#111111] text-white font-bold text-sm hover:bg-[#2E3138] transition-colors cursor-pointer"
-            >
-              <QrCode className="w-4 h-4 text-[#60A5FA]" />
-              <span>Télécharger (iOS / Android / Web)</span>
-            </button>
-          </div>
-
-          <div className="flex flex-wrap gap-6 pt-2 text-xs font-semibold text-[#666B75]">
-            <span className="flex items-center gap-1.5">
-              <Check className="w-4 h-4 text-[#0E9F6E]" /> Compatibilité A ↔ B explicite
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Check className="w-4 h-4 text-[#0E9F6E]" /> Utilisable gratuitement
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Check className="w-4 h-4 text-[#0E9F6E]" /> Privacy by design (RGPD)
-            </span>
-          </div>
-        </div>
-
-        {/* Interactive Live Compatibility Simulator */}
-        <div id="compatibilite" className="lg:col-span-5 space-y-3">
-          <div className="flex gap-1.5 p-1.5 rounded-full bg-[#F5F6F8] border border-[#E3E6EC]">
-            {INTERACTIVE_SCENARIOS.map((sc, i) => (
-              <button
-                key={sc.id}
-                type="button"
-                onClick={() => setScenarioIdx(i)}
-                className={`flex-1 py-2 px-3 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                  scenarioIdx === i
-                    ? "bg-[#111111] text-white shadow-xs"
-                    : "text-[#666B75] hover:text-[#111111]"
-                }`}
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <Link
+                href="/auth"
+                className="inline-flex items-center gap-2.5 px-7 py-4 rounded-full bg-[#1B4BFF] text-white font-bold text-sm hover:bg-[#103BE0] transition-all shadow-lg shadow-[#1B4BFF]/30"
               >
-                {sc.tab}
+                <span>Rejoindre NO BLUFF</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setShowDownloadModal(true)}
+                className="inline-flex items-center gap-2.5 px-6 py-4 rounded-full bg-white text-[#111111] font-bold text-sm hover:bg-white/90 transition-colors cursor-pointer"
+              >
+                <QrCode className="w-4 h-4 text-[#1B4BFF]" />
+                <span>Télécharger l&apos;application</span>
               </button>
-            ))}
+            </div>
           </div>
 
-          <div className="rounded-[32px] bg-[#111111] text-white p-6 md:p-7 shadow-2xl space-y-5 transition-all">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <div className="text-sm font-bold text-white">{activeScenario.name}</div>
-                <div className="text-[11px] text-white/60">{activeScenario.city} · Démo</div>
-              </div>
-              <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-white/10 text-white">
-                Complétude {activeScenario.completeness}%
-              </span>
-            </div>
-
-            <div className="space-y-2.5 border-b border-white/10 pb-4">
-              <div className="flex items-baseline justify-between">
-                <div>
-                  <div className="text-xs text-white/65">Votre compatibilité</div>
-                  <div className="font-display text-5xl font-extrabold tabular-nums text-white mt-0.5">
-                    {activeScenario.score}%
-                  </div>
-                </div>
-                <div className="text-right text-xs">
-                  <span
-                    className={`font-bold ${
-                      activeScenario.dealbreakers > 0 ? "text-[#F87171]" : "text-[#34D399]"
-                    }`}
-                  >
-                    {activeScenario.dealbreakers > 0
-                      ? `${activeScenario.dealbreakers} dealbreaker détecté`
-                      : "0 dealbreaker"}
+          <div className="lg:col-span-4 hidden lg:flex justify-end">
+            <ParallaxLayer speed={0.14}>
+              <div className="w-64 rounded-[28px] bg-white/95 backdrop-blur p-4 shadow-2xl space-y-3 text-[#111111]">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#1B4BFF]">
+                    Match Réciproque
                   </span>
+                  <span className="text-xs font-extrabold text-[#0E9F6E] tabular-nums">91%</span>
+                </div>
+                <div className="h-1.5 rounded-full bg-[#ECEEF2] overflow-hidden">
+                  <div className="h-full w-[91%] bg-[#0E9F6E] rounded-full" />
+                </div>
+                <div className="text-xs font-semibold text-[#2E3138]">
+                  Intentions · Projet de vie · Mode de vie alignés dans les deux sens.
                 </div>
               </div>
-              <div className="h-2 rounded-full bg-white/10 overflow-hidden">
-                <div
-                  className={`h-full rounded-full transition-all duration-300 ${
-                    activeScenario.score >= 80
-                      ? "bg-[#0E9F6E]"
-                      : activeScenario.score >= 60
-                        ? "bg-[#1B4BFF]"
-                        : "bg-[#F87171]"
-                  }`}
-                  style={{ width: `${activeScenario.score}%` }}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              {activeScenario.dimensions.map((d) => (
-                <div
-                  key={d.label}
-                  className="flex items-center justify-between rounded-2xl bg-white/5 px-4 py-2.5 text-xs"
-                >
-                  <span className="text-white/85">{d.label}</span>
-                  <span className={`font-bold tabular-nums ${d.tone}`}>
-                    {d.state} {d.pct !== null ? `· ${d.pct}%` : ""}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            <p className="text-xs text-white/75 italic leading-relaxed">{activeScenario.quote}</p>
+            </ParallaxLayer>
           </div>
         </div>
       </section>
 
-      {/* Brand Manifesto Strip */}
-      <div className="border-y border-[#E3E6EC] bg-[#F5F6F8] py-4 overflow-hidden">
-        <div className="max-w-6xl mx-auto px-4 flex flex-wrap items-center justify-between gap-4 text-xs font-bold uppercase tracking-[0.16em] text-[#666B75]">
-          <span>01 · Carte sur table</span>
-          <span className="text-[#1B4BFF]">02 · Compatibilité A ↔ B</span>
-          <span>03 · Déclaré ≠ Vérifié</span>
-          <span className="text-[#111111]">04 · Privacy by design</span>
-        </div>
-      </div>
-
-      {/* Interactive Story Section (Hinge-style multi-step showcase) */}
-      <section id="approche" className="max-w-6xl mx-auto px-4 py-20 space-y-12">
-        <div className="max-w-2xl space-y-3">
-          <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#1B4BFF]">
-            Notre approche
+      {/* 2. Asymmetric Approach Section + Parallax Photo Layer (Hinge rhythm) */}
+      <section id="approche" className="max-w-6xl mx-auto px-4 py-24 space-y-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-6 space-y-3">
+            <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#1B4BFF]">
+              Notre approche
+            </div>
+            <h2 className="font-editorial text-4xl md:text-5xl font-medium leading-[1.08] text-[#111111]">
+              Dis ce que tu cherches. Découvre qui te correspond vraiment.
+            </h2>
           </div>
-          <h2 className="font-display text-3xl md:text-4xl font-extrabold tracking-tight">
-            Ce que tu es. Ce que tu recherches. Votre compatibilité réelle.
-          </h2>
-          <p className="text-[#666B75] text-base">
-            La plupart des applications disent : « Découvre des personnes qui pourraient te plaire. »
-            NO BLUFF dit : « Découvre celles avec lesquelles tes attentes correspondent. »
-          </p>
+
+          <div className="lg:col-span-2 hidden lg:flex justify-center pt-10">
+            <svg width="72" height="72" viewBox="0 0 72 72" fill="none" aria-hidden="true">
+              <path
+                d="M12 14C28 18 46 32 54 56M54 56L42 50M54 56L58 43"
+                stroke="#1B4BFF"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>
+
+          <div className="lg:col-span-4 lg:pt-12 space-y-5">
+            <p className="text-sm text-[#2E3138] leading-relaxed">
+              Les applications classiques montrent des visages en série et laissent les
+              incompatibilités majeures apparaître trop tard. NO BLUFF place la clarté et la
+              réciprocité au centre.
+            </p>
+            <a
+              href="#compatibilite"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#111111] text-white text-xs font-bold hover:bg-[#1B4BFF] transition-colors"
+            >
+              <span>Voir le moteur en action</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </a>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        {/* Parallax Photo + Interactive 4-Step Tabs */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-6 overflow-hidden rounded-[32px] bg-[#F5F6F8]">
+            <ParallaxLayer speed={-0.1}>
+              <img
+                src="/images/approach-courtyard.jpg"
+                alt="Couple marchant dans une cour contemporaine à Paris"
+                className="w-full aspect-[4/3] object-cover scale-105"
+              />
+            </ParallaxLayer>
+          </div>
+
           <div className="lg:col-span-6 space-y-3">
             {APPROACH_STEPS.map((st, idx) => {
               const active = idx === approachIdx;
@@ -390,7 +379,11 @@ export default function LandingPage() {
                     </span>
                     <div className="space-y-1">
                       <div className="font-display text-base font-bold">{st.title}</div>
-                      <p className={`text-xs leading-relaxed ${active ? "text-white/75" : "text-[#666B75]"}`}>
+                      <p
+                        className={`text-xs leading-relaxed ${
+                          active ? "text-white/75" : "text-[#666B75]"
+                        }`}
+                      >
                         {st.desc}
                       </p>
                     </div>
@@ -398,105 +391,195 @@ export default function LandingPage() {
                 </button>
               );
             })}
+            <div className="rounded-2xl bg-[#EEF2FF] p-4 text-xs text-[#111111] font-medium">
+              <strong className="text-[#1B4BFF]">{activeApproach.previewTitle} :</strong>{" "}
+              {activeApproach.previewBody}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Live Compatibility Simulator + Floating Parallax Portraits */}
+      <section id="compatibilite" className="bg-[#F5F6F8] py-24 overflow-hidden">
+        <div className="max-w-6xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-6 space-y-6">
+            <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#1B4BFF]">
+              Compatibilité réciproque A ↔ B
+            </div>
+            <h2 className="font-editorial text-4xl font-medium leading-[1.08]">
+              Tu sais immédiatement où vous convergez — et ce qui reste à clarifier.
+            </h2>
+
+            <div className="grid grid-cols-2 gap-4 pt-2">
+              <ParallaxLayer speed={-0.12}>
+                <div className="rounded-[24px] overflow-hidden bg-white border border-[#E3E6EC] shadow-md">
+                  <img
+                    src="/images/profiles/camille.jpg"
+                    alt="Camille — profil démo fictif"
+                    className="w-full aspect-[3/4] object-cover"
+                  />
+                  <div className="p-3 text-xs font-bold">Camille, 31 · Démo</div>
+                </div>
+              </ParallaxLayer>
+              <ParallaxLayer speed={0.12} className="mt-8">
+                <div className="rounded-[24px] overflow-hidden bg-white border border-[#E3E6EC] shadow-md">
+                  <img
+                    src={activeScenario.photo}
+                    alt={`${activeScenario.name} — profil démo fictif`}
+                    className="w-full aspect-[3/4] object-cover"
+                  />
+                  <div className="p-3 flex items-center justify-between text-xs font-bold">
+                    <span>{activeScenario.tab}</span>
+                    <span className="text-[#1B4BFF] tabular-nums">{activeScenario.score}%</span>
+                  </div>
+                </div>
+              </ParallaxLayer>
+            </div>
           </div>
 
-          {/* Dynamic Preview Frame */}
-          <div className="lg:col-span-6">
-            <div className="rounded-[32px] bg-[#F5F6F8] border border-[#E3E6EC] p-7 md:p-10 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white text-[#1B4BFF] text-xs font-bold shadow-xs">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>{activeApproach.badge}</span>
-              </div>
-
-              <div className="rounded-[24px] bg-white border border-[#E3E6EC] p-6 space-y-3 shadow-sm">
-                <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#1B4BFF]">
-                  {activeApproach.previewTitle}
-                </div>
-                <p className="font-display text-xl font-bold text-[#111111] leading-snug">
-                  {activeApproach.previewBody}
-                </p>
-              </div>
-
-              <div className="flex items-center justify-between pt-2">
-                <span className="text-xs font-medium text-[#666B75]">
-                  Étape {activeApproach.num} / 04
-                </span>
-                <Link
-                  href="/auth"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1B4BFF] hover:underline"
+          <div className="lg:col-span-6 space-y-3">
+            <div className="flex gap-1.5 p-1.5 rounded-full bg-white border border-[#E3E6EC]">
+              {INTERACTIVE_SCENARIOS.map((sc, i) => (
+                <button
+                  key={sc.id}
+                  type="button"
+                  onClick={() => setScenarioIdx(i)}
+                  className={`flex-1 py-2.5 px-3 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                    scenarioIdx === i
+                      ? "bg-[#111111] text-white"
+                      : "text-[#666B75] hover:text-[#111111]"
+                  }`}
                 >
-                  <span>Essayer dans l&apos;app</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
+                  {sc.tab}
+                </button>
+              ))}
             </div>
-          </div>
-        </div>
-      </section>
 
-      {/* Editorial Testimonials / Use-Cases */}
-      <section className="bg-[#F5F6F8] py-20">
-        <div className="max-w-6xl mx-auto px-4 space-y-10">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="space-y-2">
-              <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#1B4BFF]">
-                Scénarios réels (exemples fictifs)
-              </div>
-              <h2 className="font-display text-3xl font-extrabold">
-                Conçue pour les rencontres intentionnelles.
-              </h2>
-            </div>
-            <Link
-              href="/auth"
-              className="px-5 py-2.5 rounded-full bg-[#111111] text-white text-xs font-bold hover:bg-[#1B4BFF] transition-colors"
-            >
-              Tester avec les profils démo →
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              {
-                tag: "Relation sérieuse",
-                quote:
-                  "« Plus besoin d'attendre le troisième rendez-vous pour savoir si l'autre veut des enfants ou une relation exclusive. »",
-                author: "Camille, 31 ans · Paris",
-              },
-              {
-                tag: "Transparence financière",
-                quote:
-                  "« Rien n'est public par défaut, mais quand la stabilité est importante pour les deux, on l'aborde avec respect et clarté. »",
-                author: "Soren, 35 ans · Paris 16e",
-              },
-              {
-                tag: "Relation non exclusive",
-                quote:
-                  "« Tout est posé honnêtement dès le profil. On ne se fait pas perdre de temps et chaque accord repose sur un consentement clair. »",
-                author: "Inès, 29 ans · Haut-Marais",
-              },
-            ].map((story) => (
-              <div
-                key={story.author}
-                className="rounded-[28px] bg-white border border-[#E3E6EC] p-7 flex flex-col justify-between space-y-6"
-              >
-                <div className="space-y-3">
-                  <span className="inline-block px-3 py-1 rounded-full bg-[#EEF2FF] text-[#1B4BFF] text-[11px] font-bold">
-                    {story.tag}
-                  </span>
-                  <p className="text-sm font-medium text-[#111111] leading-relaxed">
-                    {story.quote}
-                  </p>
+            <div className="rounded-[32px] bg-[#111111] text-white p-7 md:p-8 shadow-2xl space-y-5">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <div className="text-sm font-bold">{activeScenario.name}</div>
+                  <div className="text-[11px] text-white/60">{activeScenario.city} · Données fictives</div>
                 </div>
-                <div className="text-xs font-bold text-[#666B75]">{story.author}</div>
+                <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-white/10">
+                  Complétude {activeScenario.completeness}%
+                </span>
               </div>
-            ))}
+
+              <div className="space-y-2.5 border-b border-white/10 pb-4">
+                <div className="flex items-baseline justify-between">
+                  <div>
+                    <div className="text-xs text-white/65">Votre compatibilité</div>
+                    <div className="font-display text-5xl font-extrabold tabular-nums mt-0.5">
+                      {activeScenario.score}%
+                    </div>
+                  </div>
+                  <span
+                    className={`text-xs font-bold ${
+                      activeScenario.dealbreakers > 0 ? "text-[#F87171]" : "text-[#34D399]"
+                    }`}
+                  >
+                    {activeScenario.dealbreakers > 0
+                      ? `${activeScenario.dealbreakers} dealbreaker détecté`
+                      : "0 dealbreaker"}
+                  </span>
+                </div>
+                <div className="h-2 rounded-full bg-white/10 overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-300 ${
+                      activeScenario.score >= 80
+                        ? "bg-[#0E9F6E]"
+                        : activeScenario.score >= 60
+                          ? "bg-[#1B4BFF]"
+                          : "bg-[#F87171]"
+                    }`}
+                    style={{ width: `${activeScenario.score}%` }}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                {activeScenario.dimensions.map((d) => (
+                  <div
+                    key={d.label}
+                    className="flex items-center justify-between rounded-2xl bg-white/5 px-4 py-2.5 text-xs"
+                  >
+                    <span className="text-white/85">{d.label}</span>
+                    <span className={`font-bold tabular-nums ${d.tone}`}>
+                      {d.state} {d.pct !== null ? `· ${d.pct}%` : ""}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <p className="text-xs text-white/75 italic">{activeScenario.quote}</p>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Privacy & Non-Negotiables */}
+      {/* 4. Dark Editorial Quote Carousel (Hinge signature band) */}
+      <section id="histoires" className="bg-[#111111] text-white py-24 overflow-hidden">
+        <div className="max-w-6xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-7 space-y-8">
+            <div className="text-xs font-bold uppercase tracking-[0.16em] text-white/55">
+              Ce que permet la transparence
+            </div>
+
+            <div className="text-6xl font-editorial text-[#60A5FA] leading-none select-none">“</div>
+
+            <blockquote className="font-editorial text-2xl sm:text-3xl md:text-4xl font-normal leading-[1.28] text-white">
+              {activeStory.quote.replace(/^[«"]|[»"]$/g, "")}
+            </blockquote>
+
+            <div className="space-y-1">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#60A5FA]">
+                {activeStory.tag}
+              </div>
+              <div className="text-sm text-white/75">{activeStory.author}</div>
+            </div>
+
+            {/* 3-segment progress tablist à la Hinge */}
+            <div className="grid grid-cols-3 gap-3 pt-4 max-w-md" role="tablist">
+              {TESTIMONIAL_STORIES.map((st, idx) => (
+                <button
+                  key={st.author}
+                  type="button"
+                  role="tab"
+                  aria-selected={storyIdx === idx}
+                  aria-label={st.tag}
+                  onClick={() => setStoryIdx(idx)}
+                  className="py-3 cursor-pointer group text-left"
+                >
+                  <div
+                    className={`h-1 rounded-full transition-colors ${
+                      storyIdx === idx
+                        ? "bg-[#1B4BFF]"
+                        : "bg-white/25 group-hover:bg-white/50"
+                    }`}
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="lg:col-span-5">
+            <ParallaxLayer speed={0.1}>
+              <div className="rounded-[32px] overflow-hidden border border-white/10 shadow-2xl">
+                <img
+                  src={activeStory.image}
+                  alt={activeStory.author}
+                  className="w-full aspect-[3/4] object-cover"
+                />
+              </div>
+            </ParallaxLayer>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Privacy & Non-Negotiables */}
       <section className="max-w-6xl mx-auto px-4 py-20 grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="rounded-[28px] border border-[#E3E6EC] p-6 space-y-3">
+        <div className="rounded-[28px] border border-[#E3E6EC] p-7 space-y-3">
           <Lock className="w-6 h-6 text-[#1B4BFF]" />
           <h3 className="font-display font-bold text-base">Module intime chiffré</h3>
           <p className="text-xs text-[#666B75] leading-relaxed">
@@ -504,7 +587,7 @@ export default function LandingPage() {
             dans les API publiques.
           </p>
         </div>
-        <div className="rounded-[28px] border border-[#E3E6EC] p-6 space-y-3">
+        <div className="rounded-[28px] border border-[#E3E6EC] p-7 space-y-3">
           <EyeOff className="w-6 h-6 text-[#111111]" />
           <h3 className="font-display font-bold text-base">Aucun classement physique</h3>
           <p className="text-xs text-[#666B75] leading-relaxed">
@@ -512,7 +595,7 @@ export default function LandingPage() {
             champ.
           </p>
         </div>
-        <div className="rounded-[28px] border border-[#E3E6EC] p-6 space-y-3">
+        <div className="rounded-[28px] border border-[#E3E6EC] p-7 space-y-3">
           <ShieldCheck className="w-6 h-6 text-[#0E9F6E]" />
           <h3 className="font-display font-bold text-base">Contrôle de majorité 18+</h3>
           <p className="text-xs text-[#666B75] leading-relaxed">
@@ -522,14 +605,14 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Pricing */}
-      <section id="offres" className="bg-[#111111] text-white py-20">
+      {/* 6. Pricing */}
+      <section id="offres" className="bg-[#F5F6F8] py-20">
         <div className="max-w-6xl mx-auto px-4 space-y-12">
           <div className="max-w-2xl space-y-3">
-            <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#60A5FA]">
+            <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#1B4BFF]">
               Offres transparentes
             </div>
-            <h2 className="font-display text-3xl md:text-4xl font-extrabold">
+            <h2 className="font-editorial text-3xl md:text-4xl font-medium">
               Gratuit pour rencontrer. Premium & Gold pour filtrer plus finement.
             </h2>
           </div>
@@ -578,17 +661,17 @@ export default function LandingPage() {
                 className={`rounded-[28px] p-7 flex flex-col justify-between space-y-6 border ${
                   tier.highlight
                     ? "bg-[#1B4BFF] border-[#1B4BFF] text-white"
-                    : "bg-white/5 border-white/10 text-white"
+                    : "bg-white border-[#E3E6EC] text-[#111111]"
                 }`}
               >
                 <div className="space-y-3">
-                  <div className="text-xs font-bold uppercase tracking-wider opacity-80">
+                  <div className="text-xs font-bold uppercase tracking-wider opacity-75">
                     {tier.name}
                   </div>
                   <div className="font-display text-3xl font-extrabold tabular-nums">
                     {tier.price}
                   </div>
-                  <p className="text-xs opacity-85">{tier.desc}</p>
+                  <p className="text-xs opacity-80">{tier.desc}</p>
                   <ul className="space-y-2.5 pt-3 text-xs">
                     {tier.features.map((f) => (
                       <li key={f} className="flex items-start gap-2">
@@ -601,7 +684,11 @@ export default function LandingPage() {
 
                 <Link
                   href="/auth"
-                  className="block text-center py-3 rounded-full text-xs font-bold bg-white text-[#111111] hover:bg-white/90 transition-colors"
+                  className={`block text-center py-3 rounded-full text-xs font-bold transition-colors ${
+                    tier.highlight
+                      ? "bg-white text-[#111111] hover:bg-white/90"
+                      : "bg-[#111111] text-white hover:bg-[#1B4BFF]"
+                  }`}
                 >
                   Démarrer avec {tier.name}
                 </Link>
@@ -611,10 +698,10 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* FAQ + Download / Waitlist */}
+      {/* 7. FAQ + Download & Waitlist */}
       <section id="faq" className="max-w-6xl mx-auto px-4 py-20 grid grid-cols-1 lg:grid-cols-2 gap-12">
         <div className="space-y-4">
-          <h2 className="font-display text-2xl font-extrabold">Questions fréquentes</h2>
+          <h2 className="font-editorial text-3xl font-medium">Questions fréquentes</h2>
           <div className="space-y-2.5">
             {FAQS.map((item, idx) => {
               const open = openFaq === idx;
@@ -645,12 +732,12 @@ export default function LandingPage() {
           <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#60A5FA]">
             Téléchargement & Bêta locale
           </div>
-          <h3 className="font-display text-2xl font-extrabold">
-            Reçois l&apos;accès iOS / Android ou teste la Web App maintenant
+          <h3 className="font-editorial text-3xl font-medium">
+            Télécharge NO BLUFF sur iOS / Android ou ouvre la Web App
           </h3>
           <p className="text-xs text-white/70 leading-relaxed">
             Nous déployons ville par ville pour garantir la densité locale. Inscris ton e-mail pour
-            les versions natives, ou lance immédiatement l&apos;application web mobile.
+            les versions natives ou lance immédiatement l&apos;app web mobile.
           </p>
           <form onSubmit={submitWaitlist} className="space-y-3">
             <input
@@ -680,7 +767,7 @@ export default function LandingPage() {
                 href="/auth"
                 className="rounded-full bg-white text-[#111111] py-3.5 px-5 text-sm font-bold hover:bg-white/90 transition-colors"
               >
-                Ouvrir Web App →
+                Ouvrir l&apos;app →
               </Link>
             </div>
           </form>
@@ -689,24 +776,33 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-[#E3E6EC] py-10">
-        <div className="max-w-6xl mx-auto px-4 flex flex-wrap items-center justify-between gap-4 text-xs text-[#666B75]">
-          <NoBluffLogo size="sm" />
+      <footer className="bg-[#111111] text-white border-t border-white/10 py-12">
+        <div className="max-w-6xl mx-auto px-4 flex flex-wrap items-center justify-between gap-6 text-xs text-white/65">
+          <NoBluffLogo size="sm" darkSurface showTagline />
           <div className="flex flex-wrap gap-6 font-medium">
-            <span>NO BLUFF · CARTE SUR TABLE</span>
-            <Link href="/auth" className="hover:text-[#111111]">
-              Accès application
-            </Link>
-            <a href="#offres" className="hover:text-[#111111]">
+            <a href="#approche" className="hover:text-white">
+              Notre approche
+            </a>
+            <a href="#offres" className="hover:text-white">
               Tarifs
             </a>
+            <Link href="/auth" className="hover:text-white">
+              Connexion
+            </Link>
+            <button
+              type="button"
+              onClick={() => setShowDownloadModal(true)}
+              className="hover:text-white cursor-pointer"
+            >
+              Télécharger
+            </button>
           </div>
         </div>
       </footer>
 
       {/* Download / Mobile Access Modal */}
       {showDownloadModal && (
-        <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="w-full max-w-md rounded-[32px] bg-white p-7 space-y-5 border border-[#E3E6EC]">
             <div className="flex items-center justify-between">
               <NoBluffLogo size="sm" />

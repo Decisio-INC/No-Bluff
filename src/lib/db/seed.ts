@@ -38,6 +38,14 @@ function makeAvatarSvgDataUri(initials: string, bg: string, accent: string): str
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
 
+const DEMO_PHOTO_MAP: Record<string, string> = {
+  usr_camille: "/images/profiles/camille.jpg",
+  usr_lucas: "/images/profiles/lucas.jpg",
+  usr_soren: "/images/profiles/soren.jpg",
+  usr_ines: "/images/profiles/ines.jpg",
+  usr_thomas: "/images/profiles/thomas.jpg",
+};
+
 export function ensureSeeded(db: DatabaseSync): void {
   const countRow = db.prepare("SELECT COUNT(*) as c FROM prompts").get() as { c: number };
   if (countRow.c === 0) {
@@ -57,7 +65,15 @@ export function ensureSeeded(db: DatabaseSync): void {
   }
 
   const userCount = db.prepare("SELECT COUNT(*) as c FROM users").get() as { c: number };
-  if (userCount.c > 0) return;
+  if (userCount.c > 0) {
+    // Mettre à jour les portraits démo vers les photos éditoriales si anciens SVG en base locale
+    for (const [uid, photoPath] of Object.entries(DEMO_PHOTO_MAP)) {
+      db.prepare(
+        "UPDATE profile_media SET url = ? WHERE user_id = ? AND is_primary = 1 AND url LIKE 'data:image/svg+xml%'"
+      ).run(photoPath, uid);
+    }
+    return;
+  }
 
   const now = new Date().toISOString();
   const demoPass = hashPassword("NoBluffDemo2026!");
@@ -545,7 +561,13 @@ export function ensureSeeded(db: DatabaseSync): void {
     db.prepare(
       `INSERT INTO profile_media (id, user_id, url, media_type, is_primary, sort_order, caption, moderation_status, created_at)
        VALUES (?, ?, ?, 'PHOTO', 1, 0, ?, 'APPROVED', ?)`
-    ).run(generateId("med"), u.id, makeAvatarSvgDataUri(u.initials, u.color, u.accent), `${u.name} · ${u.city}`, now);
+    ).run(
+      generateId("med"),
+      u.id,
+      DEMO_PHOTO_MAP[u.id] || makeAvatarSvgDataUri(u.initials, u.color, u.accent),
+      `${u.name} · ${u.city}`,
+      now
+    );
 
     if (u.prompt1) {
       db.prepare(

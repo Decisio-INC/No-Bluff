@@ -350,7 +350,7 @@ export default function DiscoverPage() {
                     <span />
                   )}
                   <span className="px-3 py-1.5 rounded-full bg-[#111111]/80 text-white text-[11px] font-semibold tabular-nums backdrop-blur">
-                    Profil {current.completenessScore}%
+                    Démo · Profil {current.completenessScore}%
                   </span>
                 </div>
 
