@@ -128,6 +128,10 @@ export async function PUT(req: Request) {
         wants_children = COALESCE(?, wants_children),
         education_level = COALESCE(?, education_level),
         religion = COALESCE(?, religion),
+        ethnic_origin = COALESCE(?, ethnic_origin),
+        racial_origin = COALESCE(?, racial_origin),
+        cultural_background = COALESCE(?, cultural_background),
+        political_orientation = COALESCE(?, political_orientation),
         values_list = COALESCE(?, values_list),
         interests_list = COALESCE(?, interests_list),
         personality_traits = COALESCE(?, personality_traits),
@@ -147,6 +151,10 @@ export async function PUT(req: Request) {
       p.wants_children ?? null,
       p.education_level ?? null,
       p.religion ?? null,
+      p.ethnic_origin ?? null,
+      p.racial_origin ?? null,
+      p.cultural_background ?? null,
+      p.political_orientation ?? null,
       Array.isArray(p.values_list) ? JSON.stringify(p.values_list) : null,
       Array.isArray(p.interests_list) ? JSON.stringify(p.interests_list) : null,
       Array.isArray(p.personality_traits) ? JSON.stringify(p.personality_traits) : null,
@@ -245,13 +253,17 @@ export async function PUT(req: Request) {
 
   if (body.intentions) {
     const i = body.intentions;
+    const primaryGoal = i.primary_goal || "STEADY";
+    const secondaryGoal =
+      i.secondary_goal && i.secondary_goal !== primaryGoal ? String(i.secondary_goal) : null;
     db.prepare(
       `UPDATE relationship_intentions SET
-        primary_goal = ?, exclusivity = ?, family_project = ?, desired_pace = ?,
+        primary_goal = ?, secondary_goal = ?, exclusivity = ?, family_project = ?, desired_pace = ?,
         communication_frequency = ?, updated_at = ?
        WHERE user_id = ?`
     ).run(
-      i.primary_goal || "SERIOUS",
+      primaryGoal,
+      secondaryGoal,
       i.exclusivity || "EXCLUSIVE",
       i.family_project || null,
       i.desired_pace || null,

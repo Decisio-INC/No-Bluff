@@ -4,7 +4,11 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { CompatibilityCard } from "@/components/CompatibilityCard";
-import { PublicProfileCard } from "@/lib/types";
+import {
+  getRelationshipGoalLabel,
+  getWantsChildrenLabel,
+  PublicProfileCard,
+} from "@/lib/types";
 import {
   Ban,
   Check,
@@ -19,16 +23,6 @@ import {
   X,
 } from "lucide-react";
 
-const GOAL_LABELS: Record<string, string> = {
-  SERIOUS: "Relation sérieuse",
-  MARRIAGE: "Mariage",
-  LONG_TERM_NO_MARRIAGE: "Durable sans mariage",
-  NON_EXCLUSIVE: "Relation non exclusive",
-  CASUAL: "Occasionnelle",
-  DISCOVERY: "Découverte",
-  FRIENDSHIP: "Amitié évolutive",
-};
-
 const MICRO_QUESTIONS: Array<{
   id: string;
   field: "wants_children" | "availability" | "marital_status";
@@ -38,11 +32,12 @@ const MICRO_QUESTIONS: Array<{
   {
     id: "mq_children",
     field: "wants_children",
-    question: "Projet d'enfants",
+    question: "Souhaites-tu avoir des enfants ?",
     options: [
-      { label: "Oui, un jour", value: "OUI" },
+      { label: "Oui", value: "OUI" },
       { label: "Non", value: "NON" },
-      { label: "Indécis(e)", value: "INDECIS" },
+      { label: "Peut-être", value: "PEUT_ETRE" },
+      { label: "Je ne sais pas", value: "JE_NE_SAIS_PAS" },
     ],
   },
   {
@@ -379,34 +374,44 @@ export default function DiscoverPage() {
         </div>
 
         {showFilters && (
-          <div className="rounded-[24px] bg-[#F5F6F8] p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold mb-1.5 tabular-nums">
-                Distance max ({maxDistance} km)
-              </label>
-              <input
-                type="range"
-                min={5}
-                max={150}
-                value={maxDistance}
-                onChange={(e) => setMaxDistance(Number(e.target.value))}
-                className="w-full accent-[#1B4BFF]"
-              />
+          <div className="rounded-[24px] bg-[#F5F6F8] p-4 space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold mb-1.5 tabular-nums">
+                  Distance max ({maxDistance} km)
+                </label>
+                <input
+                  type="range"
+                  min={5}
+                  max={150}
+                  value={maxDistance}
+                  onChange={(e) => setMaxDistance(Number(e.target.value))}
+                  className="w-full accent-[#1B4BFF]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1.5 tabular-nums">
+                  Compatibilité min ({minScore}%) {!isPaid && "· Premium/Gold"}
+                </label>
+                <input
+                  type="range"
+                  min={0}
+                  max={90}
+                  step={5}
+                  disabled={!isPaid}
+                  value={minScore}
+                  onChange={(e) => setMinScore(Number(e.target.value))}
+                  className="w-full accent-[#1B4BFF]"
+                />
+              </div>
             </div>
-            <div>
-              <label className="block text-xs font-semibold mb-1.5 tabular-nums">
-                Compatibilité min ({minScore}%) {!isPaid && "· Premium/Gold"}
-              </label>
-              <input
-                type="range"
-                min={0}
-                max={90}
-                step={5}
-                disabled={!isPaid}
-                value={minScore}
-                onChange={(e) => setMinScore(Number(e.target.value))}
-                className="w-full accent-[#1B4BFF]"
-              />
+            <div className="flex justify-end">
+              <Link
+                href="/app/profile"
+                className="text-xs font-bold text-[#1B4BFF] hover:underline"
+              >
+                Ouvrir Delusional Mode (Réalité statistique) &amp; critères complets →
+              </Link>
             </div>
           </div>
         )}
@@ -600,9 +605,16 @@ export default function DiscoverPage() {
                           </span>
                         </div>
                       </div>
-                      <span className="shrink-0 text-[11px] font-bold px-3 py-1 rounded-full bg-[#1B4BFF] text-white">
-                        {GOAL_LABELS[current.relationshipGoal || ""] || "Intention"}
-                      </span>
+                      <div className="flex flex-wrap gap-1.5 justify-end">
+                        <span className="shrink-0 text-[11px] font-bold px-3 py-1 rounded-full bg-[#1B4BFF] text-white">
+                          {getRelationshipGoalLabel(current.relationshipGoal)}
+                        </span>
+                        {current.secondaryGoal && (
+                          <span className="shrink-0 text-[11px] font-bold px-3 py-1 rounded-full bg-white/20 backdrop-blur text-white">
+                            + {getRelationshipGoalLabel(current.secondaryGoal)}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -705,9 +717,21 @@ export default function DiscoverPage() {
                   )}
                   {current.wantsChildren && (
                     <span className="rounded-full bg-[#F5F6F8] px-3.5 py-2 text-xs font-semibold text-[#111111]">
-                      Enfants souhaités : {current.wantsChildren}
+                      Enfants souhaités : {getWantsChildrenLabel(current.wantsChildren)}
                     </span>
                   )}
+                  {current.culturalBackground &&
+                    current.culturalBackground !== "Je préfère ne pas répondre" && (
+                      <span className="rounded-full bg-[#F5F6F8] px-3.5 py-2 text-xs font-semibold text-[#111111]">
+                        Culture : {current.culturalBackground}
+                      </span>
+                    )}
+                  {current.politicalOrientation &&
+                    current.politicalOrientation !== "Je préfère ne pas répondre" && (
+                      <span className="rounded-full bg-[#F5F6F8] px-3.5 py-2 text-xs font-semibold text-[#111111]">
+                        Politique : {current.politicalOrientation}
+                      </span>
+                    )}
                   {current.physicalHighlights.map((h) => (
                     <span
                       key={h.key}

@@ -4,6 +4,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { NoBluffLogo } from "@/components/NoBluffLogo";
+import {
+  CULTURE_OPTIONS,
+  ETHNIC_ORIGIN_OPTIONS,
+  POLITICAL_ORIENTATION_OPTIONS,
+  RACIAL_ORIGIN_OPTIONS,
+  RELATIONSHIP_GOALS,
+  RelationshipGoalCategory,
+  WANTS_CHILDREN_OPTIONS,
+} from "@/lib/types";
 import { ArrowLeft, ShieldAlert, Sparkles } from "lucide-react";
 
 const DEMO_ACCOUNTS = [
@@ -31,9 +40,14 @@ export default function AuthPage() {
     gender: "Femme",
     seekingGenders: ["Homme"],
     city: "Paris",
-    primaryGoal: "SERIOUS",
+    primaryGoal: "STEADY" as RelationshipGoalCategory,
+    secondaryGoal: null as RelationshipGoalCategory | null,
     exclusivity: "EXCLUSIVE",
     wantsChildren: "OUI",
+    ethnicOrigin: "",
+    racialOrigin: "Non renseigné",
+    culturalBackground: "Française / Européenne",
+    politicalOrientation: "",
     acceptTerms: true,
     acceptPrivacy: true,
   });
@@ -113,6 +127,22 @@ export default function AuthPage() {
         ? prev.seekingGenders.filter((x) => x !== g)
         : [...prev.seekingGenders, g];
       return { ...prev, seekingGenders: next.length ? next : [g] };
+    });
+  }
+
+  function toggleGoal(goal: RelationshipGoalCategory) {
+    setReg((prev) => {
+      if (prev.primaryGoal === goal) {
+        if (prev.secondaryGoal) {
+          return { ...prev, primaryGoal: prev.secondaryGoal, secondaryGoal: null };
+        }
+        return prev; // au moins 1 objectif requis
+      }
+      if (prev.secondaryGoal === goal) {
+        return { ...prev, secondaryGoal: null };
+      }
+      // Ajouter en 2e objectif (max 2)
+      return { ...prev, secondaryGoal: goal };
     });
   }
 
@@ -319,20 +349,136 @@ export default function AuthPage() {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold mb-1.5">Intention</label>
+                      <label className="block text-xs font-semibold mb-1.5">
+                        Souhaites-tu avoir des enfants ?
+                      </label>
                       <select
-                        value={reg.primaryGoal}
-                        onChange={(e) => setReg({ ...reg, primaryGoal: e.target.value })}
+                        value={reg.wantsChildren}
+                        onChange={(e) => setReg({ ...reg, wantsChildren: e.target.value })}
                         className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-3 text-sm"
                       >
-                        <option value="SERIOUS">Relation sérieuse</option>
-                        <option value="MARRIAGE">Mariage</option>
-                        <option value="LONG_TERM_NO_MARRIAGE">Durable sans mariage</option>
-                        <option value="NON_EXCLUSIVE">Relation non exclusive</option>
-                        <option value="DISCOVERY">Découverte sans engagement</option>
+                        {WANTS_CHILDREN_OPTIONS.map((opt) => (
+                          <option key={opt.id} value={opt.id}>
+                            {opt.label}
+                          </option>
+                        ))}
                       </select>
                     </div>
                   </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold mb-1.5">
+                      Objectifs relationnels (1 ou 2 maximum)
+                    </label>
+                    <div className="grid grid-cols-1 gap-2">
+                      {RELATIONSHIP_GOALS.map((g) => {
+                        const isPrimary = reg.primaryGoal === g.id;
+                        const isSecondary = reg.secondaryGoal === g.id;
+                        const active = isPrimary || isSecondary;
+                        return (
+                          <button
+                            key={g.id}
+                            type="button"
+                            onClick={() => toggleGoal(g.id)}
+                            className={`text-left rounded-2xl px-4 py-2.5 border transition-colors cursor-pointer ${
+                              active
+                                ? "bg-[#111111] text-white border-[#111111]"
+                                : "bg-[#F5F6F8] text-[#111111] border-[#E3E6EC]"
+                            }`}
+                          >
+                            <div className="flex items-center justify-between text-xs font-bold">
+                              <span>{g.label}</span>
+                              {active && (
+                                <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#1B4BFF] text-white">
+                                  {isPrimary ? "Objectif 1" : "Objectif 2"}
+                                </span>
+                              )}
+                            </div>
+                            <div className={`text-[11px] mt-0.5 ${active ? "text-white/75" : "text-[#666B75]"}`}>
+                              {g.description}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold mb-1.5">
+                        Origine ethnique *
+                      </label>
+                      <select
+                        required
+                        value={reg.ethnicOrigin}
+                        onChange={(e) => setReg({ ...reg, ethnicOrigin: e.target.value })}
+                        className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-3 text-sm"
+                      >
+                        <option value="" disabled>
+                          Sélectionner...
+                        </option>
+                        {ETHNIC_ORIGIN_OPTIONS.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold mb-1.5">
+                        Orientation politique *
+                      </label>
+                      <select
+                        required
+                        value={reg.politicalOrientation}
+                        onChange={(e) => setReg({ ...reg, politicalOrientation: e.target.value })}
+                        className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-3 text-sm"
+                      >
+                        <option value="" disabled>
+                          Sélectionner...
+                        </option>
+                        {POLITICAL_ORIENTATION_OPTIONS.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold mb-1.5">Culture</label>
+                      <select
+                        value={reg.culturalBackground}
+                        onChange={(e) => setReg({ ...reg, culturalBackground: e.target.value })}
+                        className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-3 text-sm"
+                      >
+                        {CULTURE_OPTIONS.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold mb-1.5">
+                        Origine raciale (facultatif)
+                      </label>
+                      <select
+                        value={reg.racialOrigin}
+                        onChange={(e) => setReg({ ...reg, racialOrigin: e.target.value })}
+                        className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-3 text-sm"
+                      >
+                        {RACIAL_ORIGIN_OPTIONS.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-[#666B75] leading-relaxed">
+                    Ces informations déclarées ne sont jamais déduites automatiquement et restent
+                    encadrées par le RGPD (Art. 9).
+                  </p>
 
                   <div>
                     <label className="block text-xs font-semibold mb-1.5">

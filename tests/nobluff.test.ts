@@ -19,6 +19,7 @@ import {
 import { resetDbForTests } from "@/lib/db/schema";
 import { ensureSeeded } from "@/lib/db/seed";
 import { computeReciprocalCompatibility, MatchablePerson } from "@/lib/matching/engine";
+import { computeRealityCheck } from "@/lib/matching/reality-check";
 import {
   decryptSensitiveJson,
   encryptSensitiveJson,
@@ -114,12 +115,20 @@ describe("NO BLUFF — Moteur de compatibilité réciproque", () => {
   });
 
   it("détecte un dealbreaker explicite mutuel sur l'intention relationnelle", () => {
-    const alice = makePerson({ userId: "alice" });
+    const alice = makePerson({
+      userId: "alice",
+      intentions: {
+        primaryGoal: "MARRIAGE_FAMILY",
+        exclusivity: "EXCLUSIVE",
+        familyProject: "Fondation d'un foyer",
+        desiredPace: "Naturel",
+      },
+    });
     const casualBob = makePerson({
       userId: "bob",
       gender: "Homme",
       intentions: {
-        primaryGoal: "NON_EXCLUSIVE",
+        primaryGoal: "LIGHT",
         exclusivity: "NON_EXCLUSIVE",
         familyProject: "Sans enfant",
         desiredPace: "Libre",
@@ -180,6 +189,99 @@ describe("NO BLUFF — Moteur de compatibilité réciproque", () => {
     expect(result.hasDealbreaker).toBe(false);
     expect(result.unknownCriteriaCount).toBeGreaterThan(0);
     expect(result.mutualScore).toBeLessThan(98);
+  });
+
+  it("calcule des scores séparés par objectif pour les doubles objectifs et trouve le meilleur point de rencontre", () => {
+    const dualA = makePerson({
+      userId: "a",
+      gender: "Femme",
+      seekingGenders: ["Homme"],
+      wantsChildren: "OUI",
+      intentions: {
+        primaryGoal: "LIGHT",
+        secondaryGoal: "MARRIAGE_FAMILY",
+        exclusivity: "OPEN_TO_DISCUSS",
+        familyProject: "Fondation d'un foyer",
+        desiredPace: "Naturel",
+      },
+      search: {
+        seekingGenders: ["Homme"],
+        minAge: 26,
+        maxAge: 38,
+        maxDistanceKm: 40,
+        minHeightCm: null,
+        maxHeightCm: null,
+        desiredGoals: ["LIGHT", "MARRIAGE_FAMILY"],
+        desiredExclusivity: "Peu importe",
+        desiredWantsChildren: "Peu importe",
+        minIncomeBracket: null,
+        ignoreIncome: true,
+        desiredTobacco: "Non-fumeur",
+        desiredSport: "Peu importe",
+        desiredBodyTypes: [],
+      },
+      rules: [],
+    });
+    const dualB = makePerson({
+      userId: "b",
+      gender: "Homme",
+      seekingGenders: ["Femme"],
+      wantsChildren: "NON",
+      intentions: {
+        primaryGoal: "STEADY",
+        secondaryGoal: "LIGHT",
+        exclusivity: "OPEN_TO_DISCUSS",
+        familyProject: "Sans enfant",
+        desiredPace: "Naturel",
+      },
+      search: {
+        seekingGenders: ["Femme"],
+        minAge: 26,
+        maxAge: 38,
+        maxDistanceKm: 40,
+        minHeightCm: null,
+        maxHeightCm: null,
+        desiredGoals: ["STEADY", "LIGHT"],
+        desiredExclusivity: "Peu importe",
+        desiredWantsChildren: "Peu importe",
+        minIncomeBracket: null,
+        ignoreIncome: true,
+        desiredTobacco: "Non-fumeur",
+        desiredSport: "Peu importe",
+        desiredBodyTypes: [],
+      },
+      rules: [],
+    });
+
+    const res = computeReciprocalCompatibility(dualA, dualB);
+    const lightScore = res.objectiveScores.find((o) => o.goal === "LIGHT");
+    const marriageScore = res.objectiveScores.find((o) => o.goal === "MARRIAGE_FAMILY");
+    expect(lightScore).toBeDefined();
+    expect(marriageScore).toBeDefined();
+    expect((lightScore?.score ?? 0)).toBeGreaterThan((marriageScore?.score ?? 100) + 35);
+    expect(res.bestMeetingGoal.goal).toBe("LIGHT");
+  });
+
+  it("calcule le Delusional Mode statistique France et signale les données croisées manquantes sans inventer", () => {
+    const check = computeRealityCheck({
+      seekingGenders: ["Homme"],
+      minAge: 28,
+      maxAge: 38,
+      minHeightCm: 185,
+      minIncomeBracket: "> 100k€",
+      ignoreIncome: false,
+      desiredSport: "Quotidien / Très sportif",
+      desiredTobacco: "Non-fumeur",
+      desiredBodyTypes: ["Athlétique"],
+      desiredGoals: ["MARRIAGE_FAMILY"],
+      singlesOnly: true,
+    });
+
+    expect(check.percentOfSinglesPool).toBeGreaterThan(0);
+    expect(check.percentOfSinglesPool).toBeLessThan(0.5);
+    expect(check.estimatedSinglesCount).toBeGreaterThan(0);
+    expect(check.sources.length).toBeGreaterThanOrEqual(3);
+    expect(check.insufficientDataWarnings.length).toBeGreaterThanOrEqual(2);
   });
 });
 

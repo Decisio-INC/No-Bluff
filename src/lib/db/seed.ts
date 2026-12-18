@@ -88,7 +88,35 @@ export function ensureSeeded(db: DatabaseSync): void {
       ).run(photoPath, uid);
     }
     const chloeExists = db.prepare("SELECT 1 FROM users WHERE id = 'usr_chloe'").get();
-    if (chloeExists) return;
+    if (chloeExists) {
+      db.prepare("UPDATE relationship_intentions SET primary_goal = 'STEADY', secondary_goal = COALESCE(secondary_goal, 'MARRIAGE_FAMILY') WHERE primary_goal IN ('SERIOUS', 'LONG_TERM_NO_MARRIAGE')").run();
+      db.prepare("UPDATE relationship_intentions SET primary_goal = 'MARRIAGE_FAMILY', secondary_goal = COALESCE(secondary_goal, 'STEADY') WHERE primary_goal = 'MARRIAGE'").run();
+      db.prepare("UPDATE relationship_intentions SET primary_goal = 'LIGHT' WHERE primary_goal IN ('NON_EXCLUSIVE', 'CASUAL', 'DISCOVERY', 'FRIENDSHIP')").run();
+      db.prepare("UPDATE user_profiles SET wants_children = 'PEUT_ETRE' WHERE wants_children = 'INDECIS'").run();
+      db.prepare("UPDATE user_profiles SET wants_children = 'JE_NE_SAIS_PAS' WHERE wants_children = 'UNDISCLOSED'").run();
+      const defaults: Array<[string, string, string, string, string]> = [
+        ["usr_camille", "Européenne", "Blanc / Caucasien", "Française / Européenne", "Centre"],
+        ["usr_lucas", "Européenne", "Blanc / Caucasien", "Française / Européenne", "Écologiste"],
+        ["usr_soren", "Européenne", "Non renseigné", "Méditerranéenne", "Libéral / Libertarien"],
+        ["usr_ines", "Nord-Africaine / Maghrébine", "Maghrébin / Arabe", "Multiculturelle / Cosmopolite", "Gauche"],
+        ["usr_thomas", "Européenne", "Blanc / Caucasien", "Française / Européenne", "Apolitique"],
+        ["usr_marc", "Je préfère ne pas répondre", "Non renseigné", "Française / Européenne", "Apolitique"],
+        ["usr_chloe", "Européenne", "Blanc / Caucasien", "Française / Européenne", "Centre"],
+        ["usr_julien", "Métissée / Multiple", "Métis / Multiracial", "Multiculturelle / Cosmopolite", "Écologiste"],
+        ["usr_admin", "Je préfère ne pas répondre", "Non renseigné", "Multiculturelle / Cosmopolite", "Apolitique"],
+      ];
+      for (const [uid, eth, rac, cult, pol] of defaults) {
+        db.prepare(
+          `UPDATE user_profiles
+           SET ethnic_origin = COALESCE(ethnic_origin, ?),
+               racial_origin = COALESCE(racial_origin, ?),
+               cultural_background = COALESCE(cultural_background, ?),
+               political_orientation = COALESCE(political_orientation, ?)
+           WHERE user_id = ?`
+        ).run(eth, rac, cult, pol, uid);
+      }
+      return;
+    }
   }
 
   const now = new Date().toISOString();
@@ -106,7 +134,12 @@ export function ensureSeeded(db: DatabaseSync): void {
       area: "Paris 11e · Oberkampf",
       lat: 48.865,
       lon: 2.378,
-      goal: "SERIOUS",
+      goal: "STEADY",
+      secondaryGoal: "MARRIAGE_FAMILY" as string | null,
+      ethnicOrigin: "Européenne",
+      racialOrigin: "Blanc / Caucasien",
+      culturalBackground: "Française / Européenne",
+      politicalOrientation: "Centre",
       exclusivity: "EXCLUSIVE",
       wantsChildren: "OUI",
       hasChildren: "NON",
@@ -155,7 +188,12 @@ export function ensureSeeded(db: DatabaseSync): void {
       area: "Paris 9e · Pigalle",
       lat: 48.881,
       lon: 2.337,
-      goal: "SERIOUS",
+      goal: "STEADY",
+      secondaryGoal: "MARRIAGE_FAMILY" as string | null,
+      ethnicOrigin: "Européenne",
+      racialOrigin: "Blanc / Caucasien",
+      culturalBackground: "Française / Européenne",
+      politicalOrientation: "Écologiste",
       exclusivity: "EXCLUSIVE",
       wantsChildren: "OUI",
       hasChildren: "NON",
@@ -204,7 +242,12 @@ export function ensureSeeded(db: DatabaseSync): void {
       area: "Paris 16e · Passy",
       lat: 48.857,
       lon: 2.281,
-      goal: "MARRIAGE",
+      goal: "MARRIAGE_FAMILY",
+      secondaryGoal: "STEADY" as string | null,
+      ethnicOrigin: "Européenne",
+      racialOrigin: "Non renseigné",
+      culturalBackground: "Méditerranéenne",
+      politicalOrientation: "Libéral / Libertarien",
       exclusivity: "EXCLUSIVE",
       wantsChildren: "OUI",
       hasChildren: "NON",
@@ -253,7 +296,12 @@ export function ensureSeeded(db: DatabaseSync): void {
       area: "Paris 3e · Haut-Marais",
       lat: 48.864,
       lon: 2.362,
-      goal: "NON_EXCLUSIVE",
+      goal: "LIGHT",
+      secondaryGoal: null as string | null,
+      ethnicOrigin: "Nord-Africaine / Maghrébine",
+      racialOrigin: "Maghrébin / Arabe",
+      culturalBackground: "Multiculturelle / Cosmopolite",
+      politicalOrientation: "Gauche",
       exclusivity: "NON_EXCLUSIVE",
       wantsChildren: "NON",
       hasChildren: "NON",
@@ -302,7 +350,12 @@ export function ensureSeeded(db: DatabaseSync): void {
       area: "Boulogne Nord",
       lat: 48.842,
       lon: 2.24,
-      goal: "SERIOUS",
+      goal: "STEADY",
+      secondaryGoal: "MARRIAGE_FAMILY" as string | null,
+      ethnicOrigin: "Européenne",
+      racialOrigin: "Blanc / Caucasien",
+      culturalBackground: "Française / Européenne",
+      politicalOrientation: "Apolitique",
       exclusivity: "EXCLUSIVE",
       wantsChildren: "OUI",
       hasChildren: "NON",
@@ -351,9 +404,14 @@ export function ensureSeeded(db: DatabaseSync): void {
       area: "Paris 15e",
       lat: 48.842,
       lon: 2.299,
-      goal: "LONG_TERM_NO_MARRIAGE",
+      goal: "STEADY",
+      secondaryGoal: "LIGHT" as string | null,
+      ethnicOrigin: "Je préfère ne pas répondre",
+      racialOrigin: "Non renseigné",
+      culturalBackground: "Française / Européenne",
+      politicalOrientation: "Apolitique",
       exclusivity: "EXCLUSIVE",
-      wantsChildren: "UNDISCLOSED",
+      wantsChildren: "JE_NE_SAIS_PAS",
       hasChildren: "NON",
       height: null,
       bodyType: "UNDISCLOSED",
@@ -400,7 +458,12 @@ export function ensureSeeded(db: DatabaseSync): void {
       area: "Paris 6e · Saint-Germain",
       lat: 48.853,
       lon: 2.333,
-      goal: "SERIOUS",
+      goal: "MARRIAGE_FAMILY",
+      secondaryGoal: "STEADY" as string | null,
+      ethnicOrigin: "Européenne",
+      racialOrigin: "Blanc / Caucasien",
+      culturalBackground: "Française / Européenne",
+      politicalOrientation: "Centre",
       exclusivity: "EXCLUSIVE",
       wantsChildren: "OUI",
       hasChildren: "NON",
@@ -449,7 +512,12 @@ export function ensureSeeded(db: DatabaseSync): void {
       area: "Paris 10e · Canal Saint-Martin",
       lat: 48.872,
       lon: 2.365,
-      goal: "NON_EXCLUSIVE",
+      goal: "LIGHT",
+      secondaryGoal: "STEADY" as string | null,
+      ethnicOrigin: "Métissée / Multiple",
+      racialOrigin: "Métis / Multiracial",
+      culturalBackground: "Multiculturelle / Cosmopolite",
+      politicalOrientation: "Écologiste",
       exclusivity: "NON_EXCLUSIVE",
       wantsChildren: "NON",
       hasChildren: "NON",
@@ -498,9 +566,14 @@ export function ensureSeeded(db: DatabaseSync): void {
       area: "Paris Centre",
       lat: 48.86,
       lon: 2.34,
-      goal: "SERIOUS",
+      goal: "STEADY",
+      secondaryGoal: null as string | null,
+      ethnicOrigin: "Je préfère ne pas répondre",
+      racialOrigin: "Non renseigné",
+      culturalBackground: "Multiculturelle / Cosmopolite",
+      politicalOrientation: "Apolitique",
       exclusivity: "EXCLUSIVE",
-      wantsChildren: "INDECIS",
+      wantsChildren: "PEUT_ETRE",
       hasChildren: "NON",
       height: 175,
       bodyType: "Standard",
@@ -562,8 +635,9 @@ export function ensureSeeded(db: DatabaseSync): void {
         user_id, display_name, gender, seeking_genders, sexual_orientation, orientation_visibility,
         city, approximate_area, latitude, longitude, languages, marital_status, has_children,
         wants_children, education_level, values_list, interests_list, personality_traits,
+        ethnic_origin, racial_origin, cultural_background, political_orientation,
         availability, bio, completeness_score, updated_at
-      ) VALUES (?, ?, ?, ?, ?, 'PUBLIC', ?, ?, ?, ?, '["Français","Anglais"]', 'Célibataire', ?, ?, 'Master / Grande École', ?, ?, ?, 'Soirées & week-ends', ?, ?, ?)`
+      ) VALUES (?, ?, ?, ?, ?, 'PUBLIC', ?, ?, ?, ?, '["Français","Anglais"]', 'Célibataire', ?, ?, 'Master / Grande École', ?, ?, ?, ?, ?, ?, ?, 'Soirées & week-ends', ?, ?, ?)`
     ).run(
       u.id,
       u.name,
@@ -579,6 +653,10 @@ export function ensureSeeded(db: DatabaseSync): void {
       JSON.stringify(u.values),
       JSON.stringify(u.interests),
       JSON.stringify(u.traits),
+      u.ethnicOrigin || "Je préfère ne pas répondre",
+      u.racialOrigin || "Non renseigné",
+      u.culturalBackground || "Française / Européenne",
+      u.politicalOrientation || "Apolitique",
       u.bio,
       u.completeness,
       now
@@ -623,9 +701,16 @@ export function ensureSeeded(db: DatabaseSync): void {
 
     db.prepare(
       `INSERT INTO relationship_intentions (
-        user_id, primary_goal, exclusivity, family_project, visibility, updated_at
-      ) VALUES (?, ?, ?, ?, 'PUBLIC', ?)`
-    ).run(u.id, u.goal, u.exclusivity, u.wantsChildren === "OUI" ? "Fondation d'un foyer" : "Sans enfant", now);
+        user_id, primary_goal, secondary_goal, exclusivity, family_project, visibility, updated_at
+      ) VALUES (?, ?, ?, ?, ?, 'PUBLIC', ?)`
+    ).run(
+      u.id,
+      u.goal,
+      u.secondaryGoal ?? null,
+      u.exclusivity,
+      u.wantsChildren === "OUI" ? "Fondation d'un foyer" : "Sans enfant",
+      now
+    );
 
     db.prepare(
       `INSERT INTO intimacy_preferences (user_id, encrypted_payload, share_scope, consent_acknowledged, updated_at)

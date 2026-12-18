@@ -10,6 +10,8 @@ import {
   DEFAULT_MATCHING_WEIGHTS,
   ImportanceLevel,
   MatchingDimensionWeights,
+  normalizeRelationshipGoal,
+  normalizeWantsChildren,
   PublicProfileCard,
   VerificationStatus,
 } from "@/lib/types";
@@ -87,10 +89,12 @@ export function recomputeCompletenessScore(db: DatabaseSync, userId: string): nu
   ).c;
 
   let points = 0;
-  const total = 14;
+  const total = 16;
   if (profile.display_name) points++;
   if (profile.bio && String(profile.bio).trim().length >= 20) points++;
   if (profile.wants_children && profile.wants_children !== "UNDISCLOSED") points++;
+  if (profile.ethnic_origin) points++;
+  if (profile.political_orientation) points++;
   if (parseJsonArray(String(profile.values_list)).length >= 2) points++;
   if (parseJsonArray(String(profile.interests_list)).length >= 2) points++;
   if (phys?.height_cm) points++;
@@ -149,7 +153,11 @@ export function loadMatchablePerson(db: DatabaseSync, userId: string): Matchable
     latitude: Number(profile.latitude ?? 48.8566),
     longitude: Number(profile.longitude ?? 2.3522),
     hasChildren: (profile.has_children as string | null) ?? null,
-    wantsChildren: (profile.wants_children as string | null) ?? null,
+    wantsChildren: normalizeWantsChildren((profile.wants_children as string | null) ?? null),
+    ethnicOrigin: (profile.ethnic_origin as string | null) ?? null,
+    racialOrigin: (profile.racial_origin as string | null) ?? null,
+    culturalBackground: (profile.cultural_background as string | null) ?? null,
+    politicalOrientation: (profile.political_orientation as string | null) ?? null,
     valuesList: parseJsonArray(String(profile.values_list)),
     interestsList: parseJsonArray(String(profile.interests_list)),
     personalityTraits: parseJsonArray(String(profile.personality_traits)),
@@ -175,7 +183,12 @@ export function loadMatchablePerson(db: DatabaseSync, userId: string): Matchable
       pets: (life.pets as string | null) ?? null,
     },
     intentions: {
-      primaryGoal: (intent.primary_goal as string | null) ?? null,
+      primaryGoal: intent.primary_goal
+        ? normalizeRelationshipGoal(String(intent.primary_goal))
+        : null,
+      secondaryGoal: intent.secondary_goal
+        ? normalizeRelationshipGoal(String(intent.secondary_goal))
+        : null,
       exclusivity: (intent.exclusivity as string | null) ?? null,
       familyProject: (intent.family_project as string | null) ?? null,
       desiredPace: (intent.desired_pace as string | null) ?? null,
@@ -352,10 +365,19 @@ export function buildPublicProfileCard(
     bio: (profile.bio as string | null) ?? null,
     profession: privacy.show_profession === 0 ? null : ((prof.profession as string | null) ?? null),
     sector: privacy.show_profession === 0 ? null : ((prof.sector as string | null) ?? null),
-    relationshipGoal: (intent.primary_goal as string | null) ?? null,
+    relationshipGoal: intent.primary_goal
+      ? normalizeRelationshipGoal(String(intent.primary_goal))
+      : null,
+    secondaryGoal: intent.secondary_goal
+      ? normalizeRelationshipGoal(String(intent.secondary_goal))
+      : null,
     exclusivity: (intent.exclusivity as string | null) ?? null,
-    wantsChildren: (profile.wants_children as string | null) ?? null,
+    wantsChildren: normalizeWantsChildren((profile.wants_children as string | null) ?? null),
     hasChildren: (profile.has_children as string | null) ?? null,
+    ethnicOrigin: (profile.ethnic_origin as string | null) ?? null,
+    racialOrigin: (profile.racial_origin as string | null) ?? null,
+    culturalBackground: (profile.cultural_background as string | null) ?? null,
+    politicalOrientation: (profile.political_orientation as string | null) ?? null,
     completenessScore: Number(profile.completeness_score ?? 0),
     verifications: {
       email: toVerStatus("EMAIL"),

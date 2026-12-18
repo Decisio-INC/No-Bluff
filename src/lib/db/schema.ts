@@ -61,6 +61,10 @@ CREATE TABLE IF NOT EXISTS user_profiles (
   values_list TEXT NOT NULL DEFAULT '[]', -- JSON array
   interests_list TEXT NOT NULL DEFAULT '[]', -- JSON array
   personality_traits TEXT NOT NULL DEFAULT '[]', -- JSON array
+  ethnic_origin TEXT,
+  racial_origin TEXT,
+  cultural_background TEXT,
+  political_orientation TEXT,
   availability TEXT,
   bio TEXT,
   completeness_score INTEGER NOT NULL DEFAULT 0,
@@ -146,7 +150,8 @@ CREATE TABLE IF NOT EXISTS lifestyle_profiles (
 -- 7. RelationshipIntentions
 CREATE TABLE IF NOT EXISTS relationship_intentions (
   user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-  primary_goal TEXT NOT NULL, -- SERIOUS | LONG_TERM_NO_MARRIAGE | MARRIAGE | CASUAL | DISCOVERY | FRIENDSHIP
+  primary_goal TEXT NOT NULL, -- LIGHT | STEADY | MARRIAGE_FAMILY
+  secondary_goal TEXT, -- NULL | LIGHT | STEADY | MARRIAGE_FAMILY
   exclusivity TEXT NOT NULL, -- EXCLUSIVE | NON_EXCLUSIVE | OPEN_TO_DISCUSS
   marriage_view TEXT,
   family_project TEXT,
@@ -514,9 +519,17 @@ export function getDb(customPath?: string): DatabaseSync {
   const db = new DatabaseSync(targetPath);
   db.exec(SCHEMA_SQL);
   // Safe additive column migration for existing local SQLite files
-  for (const col of ["utm_source", "utm_campaign"]) {
+  for (const stmt of [
+    "ALTER TABLE waitlist_entries ADD COLUMN utm_source TEXT",
+    "ALTER TABLE waitlist_entries ADD COLUMN utm_campaign TEXT",
+    "ALTER TABLE user_profiles ADD COLUMN ethnic_origin TEXT",
+    "ALTER TABLE user_profiles ADD COLUMN racial_origin TEXT",
+    "ALTER TABLE user_profiles ADD COLUMN cultural_background TEXT",
+    "ALTER TABLE user_profiles ADD COLUMN political_orientation TEXT",
+    "ALTER TABLE relationship_intentions ADD COLUMN secondary_goal TEXT",
+  ]) {
     try {
-      db.exec(`ALTER TABLE waitlist_entries ADD COLUMN ${col} TEXT`);
+      db.exec(stmt);
     } catch {
       // Column already exists
     }

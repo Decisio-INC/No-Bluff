@@ -1,8 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
-import { Check, Lock, Sparkles } from "lucide-react";
+import { computeRealityCheck } from "@/lib/matching/reality-check";
+import {
+  CULTURE_OPTIONS,
+  ETHNIC_ORIGIN_OPTIONS,
+  normalizeRelationshipGoal,
+  normalizeWantsChildren,
+  POLITICAL_ORIENTATION_OPTIONS,
+  RACIAL_ORIGIN_OPTIONS,
+  RELATIONSHIP_GOALS,
+  RelationshipGoalCategory,
+  WANTS_CHILDREN_OPTIONS,
+} from "@/lib/types";
+import { AlertTriangle, BarChart3, Check, Lock, Sparkles } from "lucide-react";
 
 export default function ProfilePage() {
   const [tab, setTab] = useState<"general" | "physical" | "profin" | "intimacy" | "criteria">(
@@ -73,6 +85,12 @@ export default function ProfilePage() {
   }, []);
 
   async function saveProfileModules() {
+    if (!profile.ethnic_origin || !profile.political_orientation) {
+      setStatusMsg(
+        "Origine ethnique et orientation politique sont obligatoires (tu peux choisir « Je préfère ne pas répondre » ou « Apolitique »)."
+      );
+      return;
+    }
     setSaving(true);
     setStatusMsg(null);
     const res = await fetch("/api/profile", {
@@ -157,6 +175,60 @@ export default function ProfilePage() {
   function getRuleImportance(criterionKey: string): string {
     return rules.find((r) => r.criterion_key === criterionKey)?.importance || "PREFERRED";
   }
+
+  function toggleIntentionGoal(goal: RelationshipGoalCategory) {
+    const primary = normalizeRelationshipGoal(String(intentions.primary_goal || "STEADY"));
+    const secondary = intentions.secondary_goal
+      ? normalizeRelationshipGoal(String(intentions.secondary_goal))
+      : null;
+
+    if (primary === goal) {
+      if (secondary) {
+        setIntentions({ ...intentions, primary_goal: secondary, secondary_goal: null });
+      }
+      return; // Au moins 1 objectif requis
+    }
+    if (secondary === goal) {
+      setIntentions({ ...intentions, secondary_goal: null });
+      return;
+    }
+    setIntentions({ ...intentions, primary_goal: primary, secondary_goal: goal });
+  }
+
+  const realityCheck = useMemo(() => {
+    let seeking: string[] = ["Femme", "Homme"];
+    try {
+      seeking =
+        typeof search.seeking_genders === "string"
+          ? JSON.parse(search.seeking_genders)
+          : (search.seeking_genders as string[]) || ["Femme", "Homme"];
+    } catch {
+      seeking = ["Femme", "Homme"];
+    }
+    let goals: RelationshipGoalCategory[] = [];
+    try {
+      const rawGoals =
+        typeof search.desired_goals === "string"
+          ? JSON.parse(search.desired_goals)
+          : (search.desired_goals as string[]) || [];
+      goals = rawGoals.map((g: string) => normalizeRelationshipGoal(g));
+    } catch {
+      goals = [];
+    }
+    return computeRealityCheck({
+      seekingGenders: seeking,
+      minAge: Number(search.min_age || 18),
+      maxAge: Number(search.max_age || 45),
+      minHeightCm: search.min_height_cm ? Number(search.min_height_cm) : null,
+      maxHeightCm: search.max_height_cm ? Number(search.max_height_cm) : null,
+      minIncomeBracket: search.min_income_bracket ? String(search.min_income_bracket) : null,
+      ignoreIncome: Boolean(search.ignore_income ?? true),
+      desiredSport: search.desired_sport ? String(search.desired_sport) : null,
+      desiredTobacco: search.desired_tobacco ? String(search.desired_tobacco) : null,
+      desiredGoals: goals,
+      singlesOnly: true,
+    });
+  }, [search]);
 
   if (loading) {
     return (
@@ -265,21 +337,6 @@ export default function ProfilePage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold mb-1.5">Intention relationnelle</label>
-                  <select
-                    value={String(intentions.primary_goal || "SERIOUS")}
-                    onChange={(e) => setIntentions({ ...intentions, primary_goal: e.target.value })}
-                    className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-3 text-sm"
-                  >
-                    <option value="SERIOUS">Relation sérieuse</option>
-                    <option value="MARRIAGE">Mariage</option>
-                    <option value="LONG_TERM_NO_MARRIAGE">Durable sans mariage</option>
-                    <option value="NON_EXCLUSIVE">Relation non exclusive</option>
-                    <option value="CASUAL">Relation occasionnelle</option>
-                    <option value="DISCOVERY">Découverte sans engagement</option>
-                  </select>
-                </div>
-                <div>
                   <label className="block text-xs font-semibold mb-1.5">Exclusivité</label>
                   <select
                     value={String(intentions.exclusivity || "EXCLUSIVE")}
@@ -292,18 +349,159 @@ export default function ProfilePage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold mb-1.5">Souhaite des enfants</label>
+                  <label className="block text-xs font-semibold mb-1.5">
+                    Souhaites-tu avoir des enfants ?
+                  </label>
                   <select
-                    value={String(profile.wants_children || "UNDISCLOSED")}
+                    value={normalizeWantsChildren(String(profile.wants_children || "JE_NE_SAIS_PAS"))}
                     onChange={(e) => setProfile({ ...profile, wants_children: e.target.value })}
                     className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-3 text-sm"
                   >
-                    <option value="OUI">Oui</option>
-                    <option value="NON">Non</option>
-                    <option value="INDECIS">Indécis(e)</option>
-                    <option value="UNDISCLOSED">Je préfère ne pas communiquer</option>
+                    {WANTS_CHILDREN_OPTIONS.map((opt) => (
+                      <option key={opt.id} value={opt.id}>
+                        {opt.label}
+                      </option>
+                    ))}
                   </select>
                 </div>
+              </div>
+
+              {/* Objectifs relationnels : 3 catégories uniquement (1 ou 2 max) */}
+              <div className="space-y-2.5 pt-2 border-t border-[#E3E6EC]">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#666B75]">
+                    Objectifs relationnels (3 catégories · 1 ou 2 maximum)
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                  {RELATIONSHIP_GOALS.map((g) => {
+                    const pGoal = normalizeRelationshipGoal(
+                      String(intentions.primary_goal || "STEADY")
+                    );
+                    const sGoal = intentions.secondary_goal
+                      ? normalizeRelationshipGoal(String(intentions.secondary_goal))
+                      : null;
+                    const isPrimary = pGoal === g.id;
+                    const isSecondary = sGoal === g.id;
+                    const active = isPrimary || isSecondary;
+                    return (
+                      <button
+                        key={g.id}
+                        type="button"
+                        onClick={() => toggleIntentionGoal(g.id)}
+                        className={`text-left rounded-2xl p-3.5 border transition-colors cursor-pointer ${
+                          active
+                            ? "bg-[#111111] text-white border-[#111111]"
+                            : "bg-[#F5F6F8] text-[#111111] border-[#E3E6EC]"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2 text-xs font-bold">
+                          <span>{g.label}</span>
+                          {active && (
+                            <span className="px-2 py-0.5 rounded-full bg-[#1B4BFF] text-white text-[10px]">
+                              {isPrimary ? "Objectif 1" : "Objectif 2"}
+                            </span>
+                          )}
+                        </div>
+                        <p
+                          className={`text-[11px] mt-1 leading-relaxed ${
+                            active ? "text-white/75" : "text-[#666B75]"
+                          }`}
+                        >
+                          {g.description}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Origines, Culture & Orientation politique (RGPD Art. 9) */}
+              <div className="space-y-3 pt-2 border-t border-[#E3E6EC]">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#666B75]">
+                  Origines, culture &amp; orientation politique
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold mb-1.5">
+                      Origine ethnique *
+                    </label>
+                    <select
+                      required
+                      value={String(profile.ethnic_origin || "")}
+                      onChange={(e) => setProfile({ ...profile, ethnic_origin: e.target.value })}
+                      className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-3 text-sm"
+                    >
+                      <option value="" disabled>
+                        Sélectionner...
+                      </option>
+                      {ETHNIC_ORIGIN_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold mb-1.5">
+                      Orientation politique *
+                    </label>
+                    <select
+                      required
+                      value={String(profile.political_orientation || "")}
+                      onChange={(e) =>
+                        setProfile({ ...profile, political_orientation: e.target.value })
+                      }
+                      className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-3 text-sm"
+                    >
+                      <option value="" disabled>
+                        Sélectionner...
+                      </option>
+                      {POLITICAL_ORIENTATION_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold mb-1.5">Culture</label>
+                    <select
+                      value={String(profile.cultural_background || "Française / Européenne")}
+                      onChange={(e) =>
+                        setProfile({ ...profile, cultural_background: e.target.value })
+                      }
+                      className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-3 text-sm"
+                    >
+                      {CULTURE_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold mb-1.5">
+                      Origine raciale (facultatif)
+                    </label>
+                    <select
+                      value={String(profile.racial_origin || "Non renseigné")}
+                      onChange={(e) => setProfile({ ...profile, racial_origin: e.target.value })}
+                      className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-3 text-sm"
+                    >
+                      {RACIAL_ORIGIN_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <p className="text-[11px] text-[#666B75] leading-relaxed">
+                  Ces données déclarées ne sont jamais déduites automatiquement ni utilisées à des
+                  fins discriminatoires. Leur collecte obligatoire définitive reste soumise à
+                  validation juridique RGPD avant lancement commercial.
+                </p>
               </div>
 
               <div>
@@ -660,6 +858,58 @@ export default function ProfilePage() {
                   />
                 </div>
                 <div>
+                  <label className="block text-xs font-semibold mb-1.5">Taille max (cm)</label>
+                  <input
+                    type="number"
+                    value={search.max_height_cm ? String(search.max_height_cm) : ""}
+                    onChange={(e) =>
+                      setSearch({
+                        ...search,
+                        max_height_cm: e.target.value ? Number(e.target.value) : null,
+                      })
+                    }
+                    className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-2.5 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1.5">Sportivité recherchée</label>
+                  <select
+                    value={String(search.desired_sport || "Peu importe")}
+                    onChange={(e) => setSearch({ ...search, desired_sport: e.target.value })}
+                    className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-2.5 text-sm"
+                  >
+                    <option value="Peu importe">Peu importe</option>
+                    <option value="Modéré (1-2x/sem)">Modéré (1-2x/sem)</option>
+                    <option value="Régulier (3-4x/sem)">Régulier (3-4x/sem)</option>
+                    <option value="Quotidien / Très sportif">Quotidien / Très sportif</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold mb-1.5">Revenus minimums souhaités</label>
+                  <select
+                    value={search.ignore_income ? "IGNORE" : String(search.min_income_bracket || "45k€ - 70k€")}
+                    onChange={(e) => {
+                      if (e.target.value === "IGNORE") {
+                        setSearch({ ...search, ignore_income: true, min_income_bracket: null });
+                      } else {
+                        setSearch({
+                          ...search,
+                          ignore_income: false,
+                          min_income_bracket: e.target.value,
+                        });
+                      }
+                    }}
+                    className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-2.5 text-sm"
+                  >
+                    <option value="IGNORE">Sans préférence financière</option>
+                    <option value="25k€ - 45k€">25 000 € / an min</option>
+                    <option value="45k€ - 70k€">45 000 € / an min</option>
+                    <option value="70k€ - 110k€">70 000 € / an min</option>
+                    <option value="> 100k€">&gt; 100 000 € / an</option>
+                    <option value="> 110k€">&gt; 110 000 € / an</option>
+                  </select>
+                </div>
+                <div>
                   <label className="block text-xs font-semibold mb-1.5">Projet familial</label>
                   <select
                     value={String(search.desired_wants_children || "Peu importe")}
@@ -669,8 +919,9 @@ export default function ProfilePage() {
                     className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-2.5 text-sm"
                   >
                     <option value="Peu importe">Peu importe</option>
-                    <option value="OUI">Souhaite des enfants</option>
-                    <option value="NON">Ne souhaite pas d&apos;enfants</option>
+                    <option value="OUI">Oui</option>
+                    <option value="NON">Non</option>
+                    <option value="PEUT_ETRE">Peut-être</option>
                   </select>
                 </div>
                 <div>
@@ -686,6 +937,75 @@ export default function ProfilePage() {
                   </select>
                 </div>
               </div>
+
+              {/* DELUSIONAL MODE — RÉALITÉ STATISTIQUE FRANCE */}
+              <section
+                id="reality-check"
+                className="rounded-[24px] bg-[#111111] text-white p-5 sm:p-6 space-y-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#60A5FA]">
+                    <BarChart3 className="w-4 h-4" />
+                    <span>Delusional Mode · Réalité statistique France</span>
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-white/10 text-[11px] font-bold text-[#FBBF24]">
+                    {realityCheck.rarityLabel}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="rounded-2xl bg-white/5 p-3.5">
+                    <div className="text-[11px] text-white/65">Célibataires en France</div>
+                    <div className="font-display text-2xl font-extrabold tabular-nums text-[#34D399] mt-0.5">
+                      {realityCheck.percentOfSinglesPool} %
+                    </div>
+                  </div>
+                  <div className="rounded-2xl bg-white/5 p-3.5">
+                    <div className="text-[11px] text-white/65">Population adulte 18–64 ans</div>
+                    <div className="font-display text-2xl font-extrabold tabular-nums text-white mt-0.5">
+                      {realityCheck.percentOfAdultPopulation} %
+                    </div>
+                  </div>
+                  <div className="rounded-2xl bg-white/5 p-3.5">
+                    <div className="text-[11px] text-white/65">Célibataires estimés (FR)</div>
+                    <div className="font-display text-2xl font-extrabold tabular-nums text-[#60A5FA] mt-0.5">
+                      {realityCheck.estimatedSinglesCount.toLocaleString("fr-FR")}
+                    </div>
+                  </div>
+                </div>
+
+                <p className="text-xs sm:text-sm font-medium text-white/95 leading-relaxed">
+                  {realityCheck.provocativeVerdict}
+                </p>
+
+                <div className="space-y-1.5 pt-2 border-t border-white/10 text-[11px] text-white/75">
+                  <div className="font-bold text-white/90">Paramètres croisés &amp; sources :</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {realityCheck.factorsUsed.map((f) => (
+                      <span key={f.label} className="px-2.5 py-1 rounded-full bg-white/10">
+                        {f.label} : <strong className="text-white">{f.factorPct} %</strong>
+                      </span>
+                    ))}
+                  </div>
+                  <div>Sources : {realityCheck.sources.join(" · ")}</div>
+                </div>
+
+                {realityCheck.insufficientDataWarnings.length > 0 && (
+                  <div className="rounded-2xl bg-amber-500/10 border border-amber-400/30 p-3 text-[11px] text-amber-200 space-y-1">
+                    <div className="flex items-center gap-1.5 font-bold">
+                      <AlertTriangle className="w-3.5 h-3.5" />
+                      <span>Limites statistiques signalées (aucun chiffre inventé)</span>
+                    </div>
+                    {realityCheck.insufficientDataWarnings.map((w, idx) => (
+                      <p key={idx}>• {w}</p>
+                    ))}
+                  </div>
+                )}
+
+                <p className="text-[10px] text-white/55 leading-relaxed">
+                  {realityCheck.reliabilityNote}
+                </p>
+              </section>
 
               <div className="pt-3 border-t border-[#E3E6EC] space-y-2.5">
                 <div className="text-xs font-bold uppercase tracking-wider text-[#666B75]">

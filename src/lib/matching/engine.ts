@@ -2,8 +2,13 @@ import {
   CompatibilityResult,
   DEFAULT_MATCHING_WEIGHTS,
   DimensionBreakdown,
+  getRelationshipGoalLabel,
   ImportanceLevel,
   MatchingDimensionWeights,
+  normalizeRelationshipGoal,
+  normalizeWantsChildren,
+  ObjectiveCompatibilityScore,
+  RelationshipGoalCategory,
 } from "@/lib/types";
 
 export interface MatchablePerson {
@@ -15,6 +20,10 @@ export interface MatchablePerson {
   longitude: number;
   hasChildren: string | null;
   wantsChildren: string | null;
+  ethnicOrigin?: string | null;
+  racialOrigin?: string | null;
+  culturalBackground?: string | null;
+  politicalOrientation?: string | null;
   valuesList: string[];
   interestsList: string[];
   personalityTraits: string[];
@@ -41,6 +50,7 @@ export interface MatchablePerson {
   };
   intentions: {
     primaryGoal: string | null;
+    secondaryGoal?: string | null;
     exclusivity: string | null;
     familyProject: string | null;
     desiredPace: string | null;
@@ -73,6 +83,7 @@ const INCOME_RANK: Record<string, number> = {
   "25k€ - 45k€": 2,
   "45k€ - 70k€": 3,
   "70k€ - 110k€": 4,
+  "> 100k€": 5,
   "> 110k€": 5,
 };
 
@@ -97,8 +108,34 @@ function jaccardSimilarity(a: string[], b: string[]): number | null {
   }
   const union = new Set([...setA, ...setB]).size;
   if (union === 0) return null;
-  // Boost léger pour les listes d'intérêts où 2-3 points communs suffisent déjà
-  return Math.min(1, (intersection / Math.min(setA.size, setB.size)) * 0.75 + (intersection / union) * 0.25);
+  return Math.min(
+    1,
+    (intersection / Math.min(setA.size, setB.size)) * 0.75 + (intersection / union) * 0.25
+  );
+}
+
+function extractGoals(person: MatchablePerson): RelationshipGoalCategory[] {
+  const out: RelationshipGoalCategory[] = [];
+  if (person.intentions.primaryGoal) {
+    out.push(normalizeRelationshipGoal(person.intentions.primaryGoal));
+  }
+  if (person.intentions.secondaryGoal) {
+    const sec = normalizeRelationshipGoal(person.intentions.secondaryGoal);
+    if (!out.includes(sec)) out.push(sec);
+  }
+  if (out.length === 0 && person.search.desiredGoals.length > 0) {
+    for (const g of person.search.desiredGoals.slice(0, 2)) {
+      const norm = normalizeRelationshipGoal(g);
+      if (!out.includes(norm)) out.push(norm);
+    }
+  }
+  return out.length > 0 ? out : ["STEADY"];
+}
+
+function isUndisclosed(val: string | null | undefined): boolean {
+  if (!val) return true;
+  const low = val.trim().toLowerCase();
+  return low === "" || low === "non renseigné" || low === "je préfère ne pas répondre" || low === "undisclosed";
 }
 
 function evaluateOneWay(
@@ -118,7 +155,6 @@ function evaluateOneWay(
   let unknownCount = 0;
 
   const ruleMap = new Map(observer.rules.map((r) => [r.criterionKey, r]));
-
   const isDealbreaker = (key: string, defaultDealbreaker = false): boolean => {
     const rule = ruleMap.get(key);
     if (rule) return rule.importance === "DEALBREAKER";
@@ -133,7 +169,7 @@ function evaluateOneWay(
     dealbreakers.push("Le genre recherché ne correspond pas.");
   }
 
-  // 2. Âge
+  // 2. Âge (sans jamais déduire ni noter une fertilité à partir de l'âge)
   if (candidate.age < observer.search.minAge || candidate.age > observer.search.maxAge) {
     dealbreakers.push("Vos tranches d'âge recherchées ne correspondent pas.");
   } else {
@@ -147,64 +183,78 @@ function evaluateOneWay(
     satisfiedCount++;
   }
 
-  // Dimension: Intentions relationnelles
+  // 4. Dimension: Objectifs relationnels (1 ou 2 objectifs parmi LIGHT | STEADY | MARRIAGE_FAMILY)
+  const obsGoals = extractGoals(observer);
+  const candGoals = extractGoals(candidate);
+  const sharedGoals = obsGoals.filter((g) => candGoals.includes(g));
   let intentionsScore: number | null = null;
-  if (observer.search.desiredGoals.length > 0 && candidate.intentions.primaryGoal) {
-    const goalMatch = observer.search.desiredGoals.includes(candidate.intentions.primaryGoal);
-    let exclMatch = true;
-    if (
-      observer.search.desiredExclusivity &&
-      observer.search.desiredExclusivity !== "Peu importe" &&
-      candidate.intentions.exclusivity
-    ) {
-      exclMatch =
-        observer.search.desiredExclusivity === candidate.intentions.exclusivity ||
-        candidate.intentions.exclusivity === "OPEN_TO_DISCUSS";
-    }
-    if (!goalMatch && isDealbreaker("primaryGoal", true)) {
-      dealbreakers.push("Vos attentes relationnelles principales ne semblent pas correspondre.");
-    }
-    if (!exclMatch && isDealbreaker("exclusivity", true)) {
-      dealbreakers.push("Vos attentes concernant l'exclusivité ne semblent pas correspondre.");
-    }
-    intentionsScore = (goalMatch ? 0.65 : 0.15) + (exclMatch ? 0.35 : 0.05);
-    if (goalMatch && exclMatch) satisfiedCount++;
+
+  if (sharedGoals.length > 0) {
+    const primaryAligned =
+      obsGoals[0] === candGoals[0] ? 1.0 : sharedGoals.length > 0 ? 0.88 : 0.7;
+    intentionsScore = primaryAligned;
+    satisfiedCount++;
   } else {
-    unknownCount++;
+    // Pas d'objectif identique : vérifier compatibilité adjacente vs incompatibilité franche
+    const adjacent =
+      (obsGoals.includes("LIGHT") && candGoals.includes("STEADY")) ||
+      (obsGoals.includes("STEADY") && candGoals.includes("LIGHT")) ||
+      (obsGoals.includes("STEADY") && candGoals.includes("MARRIAGE_FAMILY")) ||
+      (obsGoals.includes("MARRIAGE_FAMILY") && candGoals.includes("STEADY"));
+    if (!adjacent && isDealbreaker("primaryGoal", true)) {
+      dealbreakers.push("Aucun de vos objectifs relationnels (Légère / Suivie / Mariage-enfants) ne coïncide.");
+    }
+    intentionsScore = adjacent ? 0.48 : 0.16;
   }
 
-  // Dimension: Projet familial
+  // 5. Dimension: Projet familial (« Souhaites-tu avoir des enfants ? » : OUI | NON | PEUT_ETRE | JE_NE_SAIS_PAS)
   let familyScore: number | null = null;
-  if (
+  const obsChild = normalizeWantsChildren(observer.wantsChildren);
+  const candChild = normalizeWantsChildren(candidate.wantsChildren);
+  const involvesMarriageFamily =
+    obsGoals.includes("MARRIAGE_FAMILY") || candGoals.includes("MARRIAGE_FAMILY");
+
+  if (candChild === "JE_NE_SAIS_PAS") {
+    // Information inconnue/incertaine : ne jamais pénaliser comme incompatibilité
+    unknownCount++;
+  } else if (
     observer.search.desiredWantsChildren &&
-    observer.search.desiredWantsChildren !== "Peu importe" &&
-    candidate.wantsChildren &&
-    candidate.wantsChildren !== "UNDISCLOSED"
+    observer.search.desiredWantsChildren !== "Peu importe"
   ) {
-    const exact =
-      observer.search.desiredWantsChildren === candidate.wantsChildren ||
-      candidate.wantsChildren === "INDECIS";
-    if (
-      !exact &&
-      observer.search.desiredWantsChildren !== "INDECIS" &&
-      isDealbreaker("wantsChildren", false)
-    ) {
-      dealbreakers.push("Vos attentes concernant le projet familial ne semblent pas correspondre.");
+    const wanted = normalizeWantsChildren(observer.search.desiredWantsChildren);
+    const exact = wanted === candChild || candChild === "PEUT_ETRE";
+    if (!exact && wanted !== "PEUT_ETRE" && wanted !== "JE_NE_SAIS_PAS" && isDealbreaker("wantsChildren", false)) {
+      dealbreakers.push("Vos réponses sur le souhait d'enfants sont incompatibles.");
     }
-    familyScore = exact ? 1 : 0.2;
+    familyScore = wanted === candChild ? 1 : candChild === "PEUT_ETRE" ? 0.65 : 0.15;
     if (exact) satisfiedCount++;
+  } else if (obsChild !== "JE_NE_SAIS_PAS") {
+    if (obsChild === candChild) {
+      familyScore = 1;
+      satisfiedCount++;
+    } else if (obsChild === "PEUT_ETRE" || candChild === "PEUT_ETRE") {
+      familyScore = 0.65;
+    } else {
+      // OUI vs NON : très critique pour Mariage / enfants, neutre/modéré pour Relation légère
+      familyScore = involvesMarriageFamily ? 0.15 : 0.55;
+      if (obsGoals.length === 1 && obsGoals[0] === "MARRIAGE_FAMILY" && isDealbreaker("wantsChildren", false)) {
+        dealbreakers.push("Divergence nette sur le projet d'enfants pour l'objectif Mariage / enfants.");
+      }
+    }
   } else {
     unknownCount++;
   }
 
-  // Dimension: Préférences physiques (une donnée manquante n'est JAMAIS éliminatoire)
+  // 6. Dimension: Préférences physiques (donnée manquante = jamais éliminatoire)
   const physicalChecks: number[] = [];
   if (observer.search.minHeightCm || observer.search.maxHeightCm) {
     if (candidate.physical.heightCm != null) {
-      const minOk = !observer.search.minHeightCm || candidate.physical.heightCm >= observer.search.minHeightCm;
-      const maxOk = !observer.search.maxHeightCm || candidate.physical.heightCm <= observer.search.maxHeightCm;
+      const minOk =
+        !observer.search.minHeightCm || candidate.physical.heightCm >= observer.search.minHeightCm;
+      const maxOk =
+        !observer.search.maxHeightCm || candidate.physical.heightCm <= observer.search.maxHeightCm;
       if ((!minOk || !maxOk) && isDealbreaker("height", false)) {
-        dealbreakers.push("Un critère physique défini comme indispensable n'est pas rempli.");
+        dealbreakers.push("Un critère de taille défini comme indispensable n'est pas rempli.");
       }
       physicalChecks.push(minOk && maxOk ? 1 : 0.25);
       if (minOk && maxOk) satisfiedCount++;
@@ -237,7 +287,7 @@ function evaluateOneWay(
       ? physicalChecks.reduce((a, b) => a + b, 0) / physicalChecks.length
       : null;
 
-  // Dimension: Mode de vie
+  // 7. Dimension: Mode de vie
   const lifestyleChecks: number[] = [];
   if (observer.search.desiredTobacco && observer.search.desiredTobacco !== "Peu importe") {
     if (candidate.lifestyle.tobacco && candidate.lifestyle.tobacco !== "UNDISCLOSED") {
@@ -264,7 +314,7 @@ function evaluateOneWay(
       ? lifestyleChecks.reduce((a, b) => a + b, 0) / lifestyleChecks.length
       : null;
 
-  // Dimension: Situation pro & financière
+  // 8. Dimension: Situation pro & financière
   let profFinScore: number | null = null;
   if (!observer.search.ignoreIncome && observer.search.minIncomeBracket) {
     if (candidate.financial.incomeBracket && candidate.financial.incomeBracket !== "UNDISCLOSED") {
@@ -284,16 +334,41 @@ function evaluateOneWay(
       observer.professional.careerStability === candidate.professional.careerStability ? 0.95 : 0.7;
   }
 
-  // Dimension: Valeurs & personnalité
-  const valuesScore = jaccardSimilarity(
+  // 9. Dimension: Valeurs, personnalité & culture (sans pénaliser « Je préfère ne pas répondre »)
+  const baseValues = jaccardSimilarity(
     [...observer.valuesList, ...observer.personalityTraits],
     [...candidate.valuesList, ...candidate.personalityTraits]
   );
+  const culturalSignals: number[] = [];
+  if (baseValues !== null) culturalSignals.push(baseValues);
+  if (!isUndisclosed(observer.culturalBackground) && !isUndisclosed(candidate.culturalBackground)) {
+    culturalSignals.push(
+      observer.culturalBackground === candidate.culturalBackground ? 1 : 0.65
+    );
+  } else if (isUndisclosed(candidate.culturalBackground)) {
+    unknownCount++;
+  }
+  if (!isUndisclosed(observer.politicalOrientation) && !isUndisclosed(candidate.politicalOrientation)) {
+    if (
+      observer.politicalOrientation === "Apolitique" ||
+      candidate.politicalOrientation === "Apolitique"
+    ) {
+      culturalSignals.push(0.75);
+    } else if (observer.politicalOrientation === candidate.politicalOrientation) {
+      culturalSignals.push(1.0);
+    } else {
+      culturalSignals.push(0.5);
+    }
+  } else if (isUndisclosed(candidate.politicalOrientation)) {
+    unknownCount++;
+  }
+  const valuesScore =
+    culturalSignals.length > 0
+      ? culturalSignals.reduce((a, b) => a + b, 0) / culturalSignals.length
+      : null;
 
-  // Dimension: Centres d'intérêt
+  // 10. Centres d'intérêt & Géographie
   const interestsScore = jaccardSimilarity(observer.interestsList, candidate.interestsList);
-
-  // Dimension: Géographie
   const geoScore = Math.max(
     0.2,
     1 - Math.min(1, distanceKm / Math.max(10, observer.search.maxDistanceKm)) * 0.7
@@ -310,10 +385,8 @@ function evaluateOneWay(
     geography: geoScore,
   };
 
-  // Pondération dynamique sur les dimensions connues (les inconnues ne comptent pas comme 0%)
   let weightedSum = 0;
   let activeWeightSum = 0;
-
   (Object.keys(weights) as Array<keyof MatchingDimensionWeights>).forEach((key) => {
     const dimScore = dimensions[key];
     const w = weights[key];
@@ -332,6 +405,133 @@ function evaluateOneWay(
     satisfiedCount,
     unknownCount,
     dimensions,
+  };
+}
+
+function computeScoreForSpecificObjective(
+  goal: RelationshipGoalCategory,
+  personA: MatchablePerson,
+  personB: MatchablePerson,
+  baseDimensions: Record<keyof MatchingDimensionWeights, number | null>
+): ObjectiveCompatibilityScore {
+  const goalsA = extractGoals(personA);
+  const goalsB = extractGoals(personB);
+  const hasA = goalsA.includes(goal);
+  const hasB = goalsB.includes(goal);
+
+  let intentMatch = 0.2;
+  if (hasA && hasB) {
+    intentMatch = goalsA[0] === goal && goalsB[0] === goal ? 1.0 : 0.9;
+  } else if (hasA || hasB) {
+    const otherGoals = hasA ? goalsB : goalsA;
+    if (goal === "LIGHT" && otherGoals.includes("STEADY")) intentMatch = 0.52;
+    else if (goal === "STEADY" && (otherGoals.includes("LIGHT") || otherGoals.includes("MARRIAGE_FAMILY")))
+      intentMatch = 0.56;
+    else if (goal === "MARRIAGE_FAMILY" && otherGoals.includes("STEADY")) intentMatch = 0.45;
+    else intentMatch = 0.16; // ex. Relation légère vs Mariage / enfants strictement opposé
+  }
+
+  // Pondération spécifique par catégorie relationnelle (jamais de mélange opaque)
+  const childA = normalizeWantsChildren(personA.wantsChildren);
+  const childB = normalizeWantsChildren(personB.wantsChildren);
+  let famAdj = baseDimensions.familyProject;
+  if (goal === "LIGHT") {
+    famAdj = null; // Le projet d'enfants n'intervient pas sur une relation légère
+  } else if (goal === "STEADY") {
+    // Relation suivie : sans obligation parentale, divergence douce seulement
+    if (famAdj !== null && famAdj < 0.4) famAdj = 0.65;
+  } else if (goal === "MARRIAGE_FAMILY") {
+    if (childA === "OUI" && childB === "OUI") famAdj = 1.0;
+    else if (
+      (childA === "OUI" && childB === "NON") ||
+      (childA === "NON" && childB === "OUI")
+    ) {
+      famAdj = 0.08;
+    } else if (childA === "PEUT_ETRE" || childB === "PEUT_ETRE") {
+      famAdj = 0.62;
+    }
+  }
+
+  const profileWeights: Record<RelationshipGoalCategory, MatchingDimensionWeights> = {
+    LIGHT: {
+      intentions: 32,
+      physical: 26,
+      lifestyle: 18,
+      values: 10,
+      professionalFinancial: 4,
+      familyProject: 0,
+      interests: 5,
+      geography: 5,
+    },
+    STEADY: {
+      intentions: 28,
+      physical: 18,
+      lifestyle: 18,
+      values: 18,
+      professionalFinancial: 8,
+      familyProject: 0,
+      interests: 5,
+      geography: 5,
+    },
+    MARRIAGE_FAMILY: {
+      intentions: 28,
+      physical: 12,
+      lifestyle: 12,
+      values: 18,
+      professionalFinancial: 10,
+      familyProject: 15,
+      interests: 2,
+      geography: 3,
+    },
+  };
+
+  const dimsForGoal: Record<keyof MatchingDimensionWeights, number | null> = {
+    ...baseDimensions,
+    intentions: intentMatch,
+    familyProject: famAdj,
+  };
+
+  const wMap = profileWeights[goal];
+  let sum = 0;
+  let wSum = 0;
+  (Object.keys(wMap) as Array<keyof MatchingDimensionWeights>).forEach((k) => {
+    const val = dimsForGoal[k];
+    const w = wMap[k];
+    if (val !== null && w > 0) {
+      sum += val * w;
+      wSum += w;
+    }
+  });
+
+  let score = wSum > 0 ? Math.round((sum / wSum) * 100) : 50;
+  // Plafonnement honnête lorsqu'un seul utilisateur souhaite cet objectif ou en cas d'opposition familiale
+  if (!(hasA && hasB)) {
+    score = Math.min(score, intentMatch < 0.25 ? 24 : 58);
+  }
+  if (goal === "MARRIAGE_FAMILY" && famAdj !== null && famAdj <= 0.15) {
+    score = Math.min(score, 22);
+  }
+  score = Math.max(5, Math.min(98, score));
+
+  const relationToUsers: ObjectiveCompatibilityScore["relationToUsers"] =
+    hasA && hasB ? "COMMUN" : hasA ? "OBJECTIF_A" : "OBJECTIF_B";
+
+  const note =
+    relationToUsers === "COMMUN"
+      ? score >= 75
+        ? "Objectif partagé · fort alignement"
+        : "Objectif partagé · points à ajuster"
+      : relationToUsers === "OBJECTIF_A"
+        ? "Dans tes objectifs uniquement"
+        : "Dans ses objectifs uniquement";
+
+  return {
+    goal,
+    label: getRelationshipGoalLabel(goal),
+    score,
+    mutual: hasA && hasB,
+    relationToUsers,
+    note,
   };
 }
 
@@ -373,47 +573,55 @@ export function computeReciprocalCompatibility(
   const dealbreakerReasons = Array.from(new Set([...aToB.dealbreakers, ...bToA.dealbreakers]));
   const hasDealbreaker = dealbreakerReasons.length > 0;
 
-  let mutualScore = Math.round(Math.sqrt(aToB.score * bToA.score));
-  const minCompleteness = Math.min(personA.completenessScore, personB.completenessScore);
-
-  // Règle essentielle : ne jamais afficher 100 % si des informations importantes sont manquantes
-  if (minCompleteness < 85 && mutualScore >= 98) {
-    mutualScore = 95;
-  }
-
   const dimensionLabels: Record<keyof MatchingDimensionWeights, string> = {
-    intentions: "Intentions relationnelles",
+    intentions: "Objectifs relationnels",
     lifestyle: "Mode de vie",
-    physical: "Préférences physiques",
+    physical: "Attentes physiques",
     familyProject: "Projet familial",
-    professionalFinancial: "Situation pro & finances",
-    values: "Valeurs & personnalité",
+    professionalFinancial: "Pro & finances",
+    values: "Valeurs & culture",
     interests: "Centres d'intérêt",
     geography: "Proximité géographique",
   };
 
   const orderedKeys: Array<keyof MatchingDimensionWeights> = [
     "intentions",
-    "lifestyle",
     "physical",
-    "familyProject",
-    "professionalFinancial",
     "values",
+    "lifestyle",
+    "professionalFinancial",
+    "familyProject",
     "interests",
     "geography",
   ];
+
+  const combinedRawDims: Record<keyof MatchingDimensionWeights, number | null> = {
+    intentions: null,
+    physical: null,
+    lifestyle: null,
+    values: null,
+    professionalFinancial: null,
+    familyProject: null,
+    interests: null,
+    geography: null,
+  };
 
   const breakdown: DimensionBreakdown[] = orderedKeys.map((key) => {
     const sA = aToB.dimensions[key];
     const sB = bToA.dimensions[key];
     let combined: number | null = null;
+    let combinedUnit: number | null = null;
     if (sA !== null && sB !== null) {
-      combined = Math.round(Math.sqrt(sA * sB) * 100);
+      combinedUnit = Math.sqrt(sA * sB);
+      combined = Math.round(combinedUnit * 100);
     } else if (sA !== null) {
+      combinedUnit = sA;
       combined = Math.round(sA * 100);
     } else if (sB !== null) {
+      combinedUnit = sB;
       combined = Math.round(sB * 100);
     }
+    combinedRawDims[key] = combinedUnit;
     const status = toStatus(combined);
     return {
       key,
@@ -423,6 +631,29 @@ export function computeReciprocalCompatibility(
       note: statusNote(status),
     };
   });
+
+  // Calcul distinct par objectif présent chez A ou B (jamais mélangés sans explication)
+  const goalsA = extractGoals(personA);
+  const goalsB = extractGoals(personB);
+  const activeGoals: RelationshipGoalCategory[] = [];
+  for (const g of [...goalsA, ...goalsB]) {
+    if (!activeGoals.includes(g)) activeGoals.push(g);
+  }
+
+  const objectiveScores = activeGoals
+    .map((g) => computeScoreForSpecificObjective(g, personA, personB, combinedRawDims))
+    .sort((x, y) => {
+      if (x.mutual !== y.mutual) return x.mutual ? -1 : 1;
+      return y.score - x.score;
+    });
+
+  const bestObj = objectiveScores[0];
+  let mutualScore = bestObj ? bestObj.score : Math.round(Math.sqrt(aToB.score * bToA.score));
+  const minCompleteness = Math.min(personA.completenessScore, personB.completenessScore);
+
+  if (minCompleteness < 85 && mutualScore >= 98) {
+    mutualScore = 95;
+  }
 
   const confidenceLabel =
     minCompleteness >= 80
@@ -442,6 +673,15 @@ export function computeReciprocalCompatibility(
     dealbreakerReasons,
     satisfiedCriteriaCount: aToB.satisfiedCount,
     unknownCriteriaCount: aToB.unknownCount,
+    objectiveScores,
+    bestMeetingGoal: {
+      goal: bestObj.goal,
+      label: bestObj.label,
+      score: mutualScore,
+      summary: bestObj.mutual
+        ? `Meilleur point de rencontre : ${bestObj.label} (${mutualScore} %)`
+        : `Objectif le plus proche : ${bestObj.label} (${mutualScore} %)`,
+    },
     breakdown,
   };
 }

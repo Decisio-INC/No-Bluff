@@ -18,9 +18,14 @@ const RegisterSchema = z.object({
   gender: z.string().min(1),
   seekingGenders: z.array(z.string()).min(1),
   city: z.string().min(2),
-  primaryGoal: z.string().default("SERIOUS"),
+  primaryGoal: z.enum(["LIGHT", "STEADY", "MARRIAGE_FAMILY"]).default("STEADY"),
+  secondaryGoal: z.enum(["LIGHT", "STEADY", "MARRIAGE_FAMILY"]).nullable().optional(),
   exclusivity: z.string().default("EXCLUSIVE"),
-  wantsChildren: z.string().default("INDECIS"),
+  wantsChildren: z.enum(["OUI", "NON", "PEUT_ETRE", "JE_NE_SAIS_PAS"]).default("JE_NE_SAIS_PAS"),
+  ethnicOrigin: z.string().min(1).default("Je préfère ne pas répondre"),
+  racialOrigin: z.string().optional().default("Non renseigné"),
+  culturalBackground: z.string().min(1).default("Française / Européenne"),
+  politicalOrientation: z.string().min(1).default("Apolitique"),
   acceptTerms: z.literal(true),
   acceptPrivacy: z.literal(true),
 });
@@ -69,8 +74,9 @@ export async function POST(req: Request) {
     db.prepare(
       `INSERT INTO user_profiles (
         user_id, display_name, gender, seeking_genders, city, approximate_area, latitude, longitude,
-        wants_children, completeness_score, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, 48.8566, 2.3522, ?, 25, ?)`
+        wants_children, ethnic_origin, racial_origin, cultural_background, political_orientation,
+        completeness_score, updated_at
+      ) VALUES (?, ?, ?, ?, ?, ?, 48.8566, 2.3522, ?, ?, ?, ?, ?, 35, ?)`
     ).run(
       userId,
       data.displayName.trim(),
@@ -79,6 +85,10 @@ export async function POST(req: Request) {
       data.city.trim(),
       data.city.trim(),
       data.wantsChildren,
+      data.ethnicOrigin,
+      data.racialOrigin || "Non renseigné",
+      data.culturalBackground,
+      data.politicalOrientation,
       now
     );
 
@@ -86,10 +96,12 @@ export async function POST(req: Request) {
     db.prepare("INSERT INTO professional_profiles (user_id, updated_at) VALUES (?, ?)").run(userId, now);
     db.prepare("INSERT INTO financial_profiles (user_id, updated_at) VALUES (?, ?)").run(userId, now);
     db.prepare("INSERT INTO lifestyle_profiles (user_id, updated_at) VALUES (?, ?)").run(userId, now);
+    const cleanSecondary =
+      data.secondaryGoal && data.secondaryGoal !== data.primaryGoal ? data.secondaryGoal : null;
     db.prepare(
-      `INSERT INTO relationship_intentions (user_id, primary_goal, exclusivity, updated_at)
-       VALUES (?, ?, ?, ?)`
-    ).run(userId, data.primaryGoal, data.exclusivity, now);
+      `INSERT INTO relationship_intentions (user_id, primary_goal, secondary_goal, exclusivity, updated_at)
+       VALUES (?, ?, ?, ?, ?)`
+    ).run(userId, data.primaryGoal, cleanSecondary, data.exclusivity, now);
 
     db.prepare(
       `INSERT INTO intimacy_preferences (user_id, encrypted_payload, share_scope, consent_acknowledged, updated_at)
