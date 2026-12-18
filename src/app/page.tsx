@@ -271,7 +271,7 @@ export default function LandingPage() {
 
       <main id="main-content">
       {/* 1. Hero — Editorial Punch + Parallaxe + Tag Mobile Scannable */}
-      <section className="relative min-h-[86vh] flex items-center overflow-hidden bg-[#111111]">
+      <section className="relative min-h-[84vh] flex items-center overflow-hidden bg-[#111111]">
         <ParallaxLayer speed={-0.18} className="absolute inset-0 -top-12 -bottom-12">
           <Image
             src="/images/hero-terrace.jpg"
@@ -284,11 +284,14 @@ export default function LandingPage() {
         </ParallaxLayer>
         <div className="absolute inset-0 bg-gradient-to-t from-[#111111] via-[#111111]/60 to-black/30" />
 
-        <div className="relative z-10 max-w-6xl mx-auto w-full px-4 py-14 md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="relative z-10 max-w-6xl mx-auto w-full px-4 py-12 md:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div className="lg:col-span-8 space-y-5 text-white">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur text-xs font-semibold text-white">
-              <span className="w-2 h-2 rounded-full bg-[#1B4BFF]" />
-              <span>Carte sur table · Pas de cinéma</span>
+            <div className="flex items-center gap-3">
+              <span className="w-8 h-[2px] bg-[#1B4BFF] rounded-full" aria-hidden="true" />
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur text-xs font-semibold text-white">
+                <span className="w-2 h-2 rounded-full bg-[#1B4BFF]" />
+                <span>Carte sur table · Pas de cinéma</span>
+              </div>
             </div>
 
             <h1 className="font-editorial text-4xl sm:text-6xl md:text-7xl font-medium leading-[1.03] tracking-tight">
@@ -333,9 +336,9 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Scannable Photo Tag right in Hero on desktop */}
-          <div className="lg:col-span-4 hidden lg:flex justify-end">
-            <ParallaxLayer speed={0.14}>
+          {/* Scannable Photo Tag right in Hero on desktop — axe médian entre titre et sous-titre, descend au scroll */}
+          <div className="lg:col-span-4 hidden lg:flex justify-end items-center lg:-mt-16">
+            <ParallaxLayer speed={-0.16}>
               <QrCodeTag
                 size={136}
                 label="Photographiez ce tag"

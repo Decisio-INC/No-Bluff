@@ -7,6 +7,7 @@ import { GET as getHealth } from "@/app/api/health/route";
 import { POST as postWaitlist } from "@/app/api/waitlist/route";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
+import { createUserSession, getSessionFromToken, revokeSessionByCookie } from "@/lib/auth/session";
 import { moderateUserText } from "@/lib/ai/router";
 import {
   buildPublicProfileCard,
@@ -324,5 +325,33 @@ describe("NO BLUFF — Sécurité, Persistance SQLite, Confidentialité & Modér
     const healthBody = (await healthRes.json()) as { status: string; service: string };
     expect(healthBody.status).toBe("ok");
     expect(healthBody.service).toBe("no-bluff");
+  });
+
+  it("maintient les sessions stateless multi-instances, gère la révocation et peuple les photos Découvrir", () => {
+    const db1 = new DatabaseSync(":memory:");
+    resetDbForTests(db1);
+    ensureSeeded(db1);
+
+    const { cookieValue } = createUserSession("usr_camille", "test-agent");
+    // Simule un autre conteneur serverless (/tmp vierge mais re-seedé)
+    const db2 = new DatabaseSync(":memory:");
+    resetDbForTests(db2);
+    ensureSeeded(db2);
+
+    const recovered = getSessionFromToken(cookieValue);
+    expect(recovered?.userId).toBe("usr_camille");
+
+    revokeSessionByCookie(cookieValue);
+    expect(getSessionFromToken(cookieValue)).toBeNull();
+
+    // Chaque profil démo (Camille, Lucas, Inès) a au moins 1 profil compatible avec vraies photos
+    for (const viewer of ["usr_camille", "usr_lucas", "usr_ines"]) {
+      const feed = getDiscoverProfiles(db2, viewer);
+      expect(feed.length).toBeGreaterThanOrEqual(1);
+      for (const card of feed) {
+        expect(card.media.length).toBeGreaterThanOrEqual(2);
+        expect(card.media[0].url.startsWith("/images/profiles/")).toBe(true);
+      }
+    }
   });
 });

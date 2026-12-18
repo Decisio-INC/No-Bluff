@@ -44,6 +44,20 @@ const DEMO_PHOTO_MAP: Record<string, string> = {
   usr_soren: "/images/profiles/soren.jpg",
   usr_ines: "/images/profiles/ines.jpg",
   usr_thomas: "/images/profiles/thomas.jpg",
+  usr_marc: "/images/profiles/marc.jpg",
+  usr_chloe: "/images/profiles/chloe.jpg",
+  usr_julien: "/images/profiles/julien.jpg",
+};
+
+const DEMO_SECONDARY_PHOTO_MAP: Record<string, string> = {
+  usr_camille: "/images/approach-courtyard.jpg",
+  usr_lucas: "/images/hero-terrace.jpg",
+  usr_soren: "/images/approach-courtyard.jpg",
+  usr_ines: "/images/hero-terrace.jpg",
+  usr_thomas: "/images/approach-courtyard.jpg",
+  usr_marc: "/images/hero-terrace.jpg",
+  usr_chloe: "/images/approach-courtyard.jpg",
+  usr_julien: "/images/hero-terrace.jpg",
 };
 
 export function ensureSeeded(db: DatabaseSync): void {
@@ -65,14 +79,16 @@ export function ensureSeeded(db: DatabaseSync): void {
   }
 
   const userCount = db.prepare("SELECT COUNT(*) as c FROM users").get() as { c: number };
-  if (userCount.c > 0) {
+  const isFreshSeed = userCount.c === 0;
+  if (!isFreshSeed) {
     // Mettre à jour les portraits démo vers les photos éditoriales si anciens SVG en base locale
     for (const [uid, photoPath] of Object.entries(DEMO_PHOTO_MAP)) {
       db.prepare(
         "UPDATE profile_media SET url = ? WHERE user_id = ? AND is_primary = 1 AND url LIKE 'data:image/svg+xml%'"
       ).run(photoPath, uid);
     }
-    return;
+    const chloeExists = db.prepare("SELECT 1 FROM users WHERE id = 'usr_chloe'").get();
+    if (chloeExists) return;
   }
 
   const now = new Date().toISOString();
@@ -374,6 +390,104 @@ export function ensureSeeded(db: DatabaseSync): void {
       endorsedBy: null,
     },
     {
+      id: "usr_chloe",
+      email: "chloe@demo.nobluff.fr",
+      birthDate: "1996-03-22",
+      name: "Chloé",
+      gender: "Femme",
+      seeking: ["Homme"],
+      city: "Paris",
+      area: "Paris 6e · Saint-Germain",
+      lat: 48.853,
+      lon: 2.333,
+      goal: "SERIOUS",
+      exclusivity: "EXCLUSIVE",
+      wantsChildren: "OUI",
+      hasChildren: "NON",
+      height: 169,
+      bodyType: "Elancée",
+      sportLevel: "Régulier (3-4x/sem)",
+      profession: "Commissaire d'exposition",
+      sector: "Art & Culture",
+      employmentStatus: "Indépendant",
+      incomeBracket: "45k€ - 70k€",
+      housingStatus: "LOCATAIRE",
+      tobacco: "Non-fumeur",
+      alcohol: "Occasionnel",
+      sleep: "Équilibré",
+      values: ["Transparence", "Engagement", "Curiosité", "Fiabilité"],
+      interests: ["Architecture", "Galeries", "Course à pied", "Gastronomie"],
+      traits: ["Directe", "Chaleureuse", "Structurée"],
+      bio: "Profil de démonstration fictif. Je préfère poser mes attentes dès le premier café : relation sérieuse, projets concrets et zéro faux-semblant.",
+      completeness: 92,
+      minAge: 28,
+      maxAge: 39,
+      maxDist: 30,
+      minHeight: 174,
+      maxHeight: 195,
+      desiredGoals: ["SERIOUS", "MARRIAGE"],
+      desiredExcl: "EXCLUSIVE",
+      desiredChildren: "OUI",
+      ignoreIncome: true,
+      desiredTobacco: "Non-fumeur",
+      initials: "CH",
+      color: "#222B38",
+      accent: "#1B4BFF",
+      plan: "PREMIUM",
+      prompt1: { id: "p_clarifier", text: "Je cherche une relation exclusive et construite, pas des échanges interminables sans intention." },
+      prompt2: { id: "p_dimanche", text: "Musée le matin, café en terrasse et grand dîner maison le soir." },
+      endorsedBy: { name: "Claire (amie)", content: "Franche, lumineuse et toujours fidèle à sa parole." },
+    },
+    {
+      id: "usr_julien",
+      email: "julien@demo.nobluff.fr",
+      birthDate: "1993-08-19",
+      name: "Julien",
+      gender: "Homme",
+      seeking: ["Femme", "Homme"],
+      city: "Paris",
+      area: "Paris 10e · Canal Saint-Martin",
+      lat: 48.872,
+      lon: 2.365,
+      goal: "NON_EXCLUSIVE",
+      exclusivity: "NON_EXCLUSIVE",
+      wantsChildren: "NON",
+      hasChildren: "NON",
+      height: 181,
+      bodyType: "Athlétique",
+      sportLevel: "Régulier (3-4x/sem)",
+      profession: "Architecte & photographe",
+      sector: "Design & Image",
+      employmentStatus: "Indépendant",
+      incomeBracket: "45k€ - 70k€",
+      housingStatus: "LOCATAIRE",
+      tobacco: "Occasionnel",
+      alcohol: "Social",
+      sleep: "Couche-tard",
+      values: ["Liberté", "Consentement", "Transparence", "Créativité"],
+      interests: ["Photographie", "Musique électronique", "Cinéma d'auteur", "Voyages"],
+      traits: ["Franc", "Curieux", "Indépendant"],
+      bio: "Profil de démonstration fictif. Relation non exclusive assumée, dialogue net sur les limites et respect total des envies de chacun.",
+      completeness: 88,
+      minAge: 24,
+      maxAge: 38,
+      maxDist: 30,
+      minHeight: null,
+      maxHeight: null,
+      desiredGoals: ["NON_EXCLUSIVE", "CASUAL", "DISCOVERY"],
+      desiredExcl: "NON_EXCLUSIVE",
+      desiredChildren: "NON",
+      ignoreIncome: true,
+      desiredTobacco: "Peu importe",
+      initials: "JU",
+      color: "#1B1F24",
+      accent: "#60A5FA",
+      plan: "FREE",
+      prompt1: { id: "p_clarifier", text: "Je privilégie la liberté assumée et des accords clairs dès le départ." },
+      prompt2: { id: "p_rire", text: "Les débriefs cinéma qui durent deux heures devant un espresso." },
+      endorsedBy: null,
+    },
+    {
       id: "usr_admin",
       email: "admin@nobluff.fr",
       birthDate: "1990-01-10",
@@ -425,6 +539,9 @@ export function ensureSeeded(db: DatabaseSync): void {
   ];
 
   for (const u of demoUsers) {
+    const alreadyExists = db.prepare("SELECT 1 FROM users WHERE id = ?").get(u.id);
+    if (alreadyExists) continue;
+
     db.prepare(
       `INSERT INTO users (id, email, phone, password_hash, birth_date, age_verified, status, is_paused, invisible_mode, last_active_at, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, 1, 'ACTIVE', 0, ?, ?, ?, ?)`
@@ -569,6 +686,19 @@ export function ensureSeeded(db: DatabaseSync): void {
       now
     );
 
+    if (DEMO_SECONDARY_PHOTO_MAP[u.id]) {
+      db.prepare(
+        `INSERT INTO profile_media (id, user_id, url, media_type, is_primary, sort_order, caption, moderation_status, created_at)
+         VALUES (?, ?, ?, 'PHOTO', 0, 1, ?, 'APPROVED', ?)`
+      ).run(
+        generateId("med"),
+        u.id,
+        DEMO_SECONDARY_PHOTO_MAP[u.id],
+        `${u.name} · Cadre de vie à ${u.city}`,
+        now
+      );
+    }
+
     if (u.prompt1) {
       db.prepare(
         `INSERT INTO prompt_answers (id, user_id, prompt_id, answer_text, sort_order, updated_at)
@@ -622,9 +752,11 @@ export function ensureSeeded(db: DatabaseSync): void {
     }
   }
 
+  if (!isFreshSeed) return;
+
   // Rôle Admin
   db.prepare(
-    `INSERT INTO admin_roles (user_id, role, granted_by, created_at) VALUES ('usr_admin', 'SUPER_ADMIN', 'system', ?)`
+    `INSERT OR IGNORE INTO admin_roles (user_id, role, granted_by, created_at) VALUES ('usr_admin', 'SUPER_ADMIN', 'system', ?)`
   ).run(now);
 
   // Interactions de démo réalistes :

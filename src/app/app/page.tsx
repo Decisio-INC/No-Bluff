@@ -48,6 +48,7 @@ export default function DiscoverPage() {
     isSuperLike: boolean;
   } | null>(null);
   const [likeComment, setLikeComment] = useState("");
+  const [photoIdx, setPhotoIdx] = useState(0);
 
   const [reportTarget, setReportTarget] = useState<PublicProfileCard | null>(null);
   const [reportReason, setReportReason] = useState("Faux profil");
@@ -77,6 +78,12 @@ export default function DiscoverPage() {
   }, [loadDiscover]);
 
   const current = profiles[0] || null;
+  const activePhotos = current?.media?.length ? current.media : [];
+  const activePhoto = activePhotos[photoIdx] || activePhotos[0] || null;
+
+  useEffect(() => {
+    setPhotoIdx(0);
+  }, [current?.userId]);
 
   async function handlePass(userId: string) {
     setFeedback(null);
@@ -276,18 +283,27 @@ export default function DiscoverPage() {
                       isSuperLike: true,
                     })
                   }
-                  className="shrink-0 w-60 text-left rounded-2xl bg-[#F5F6F8] hover:bg-[#EEF2FF] p-3.5 transition-colors cursor-pointer"
+                  className="shrink-0 w-64 text-left rounded-2xl bg-[#F5F6F8] hover:bg-[#EEF2FF] p-3 flex items-center gap-3 transition-colors cursor-pointer"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="font-display font-bold text-sm text-[#111111]">
-                      {s.displayName}, {s.age}
-                    </span>
-                    <span className="text-xs font-extrabold text-[#0E9F6E] tabular-nums">
-                      {s.compatibility?.mutualScore}%
-                    </span>
-                  </div>
-                  <div className="text-[11px] text-[#666B75] mt-1">
-                    {s.city} · Complétude {s.completenessScore}%
+                  {s.media[0] ? (
+                    <img
+                      src={s.media[0].url}
+                      alt={s.displayName}
+                      className="w-12 h-12 rounded-xl object-cover shrink-0 bg-[#111111]"
+                    />
+                  ) : null}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="font-display font-bold text-sm text-[#111111] truncate">
+                        {s.displayName}, {s.age}
+                      </span>
+                      <span className="text-xs font-extrabold text-[#0E9F6E] tabular-nums shrink-0">
+                        {s.compatibility?.mutualScore}%
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-[#666B75] mt-0.5 truncate">
+                      {s.city} · Complétude {s.completenessScore}%
+                    </div>
                   </div>
                 </button>
               ))}
@@ -329,19 +345,56 @@ export default function DiscoverPage() {
           </div>
         ) : (
           <article className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Hero Profile Card */}
+            {/* Hero Profile Card — Mobile App First Gallery */}
             <div className="lg:col-span-5 rounded-[32px] bg-[#F5F6F8] overflow-hidden border border-[#E3E6EC]">
-              <div className="relative aspect-[4/5] bg-[#111111]">
-                {current.media[0] && (
+              <div className="relative aspect-[4/5] bg-[#111111] select-none">
+                {activePhoto ? (
                   <img
-                    src={current.media[0].url}
-                    alt={current.displayName}
+                    src={activePhoto.url}
+                    alt={`${current.displayName} — photo ${photoIdx + 1}`}
                     className="w-full h-full object-cover"
                   />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-white/60 text-xs">
+                    Aucune photo publiée
+                  </div>
+                )}
+
+                {/* Story-style photo switcher bars (mobile app first) */}
+                {activePhotos.length > 1 && (
+                  <>
+                    <div className="absolute top-2.5 left-4 right-4 z-20 flex gap-1.5">
+                      {activePhotos.map((m, idx) => (
+                        <button
+                          key={m.id}
+                          type="button"
+                          aria-label={`Afficher photo ${idx + 1}`}
+                          onClick={() => setPhotoIdx(idx)}
+                          className={`h-1 flex-1 rounded-full cursor-pointer transition-colors ${
+                            idx === photoIdx ? "bg-white" : "bg-white/35"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      aria-label="Photo précédente"
+                      onClick={() =>
+                        setPhotoIdx((prev) => (prev - 1 + activePhotos.length) % activePhotos.length)
+                      }
+                      className="absolute inset-y-12 left-0 w-1/3 z-10 cursor-pointer"
+                    />
+                    <button
+                      type="button"
+                      aria-label="Photo suivante"
+                      onClick={() => setPhotoIdx((prev) => (prev + 1) % activePhotos.length)}
+                      className="absolute inset-y-12 right-0 w-1/3 z-10 cursor-pointer"
+                    />
+                  </>
                 )}
 
                 {/* Top Trust Badges */}
-                <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
+                <div className="absolute top-6 left-4 right-4 flex items-center justify-between gap-2 z-20 pointer-events-none">
                   {current.verifications.selfie === "VERIFIED" ? (
                     <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 text-[#111111] text-[11px] font-bold shadow-sm">
                       <ShieldCheck className="w-3.5 h-3.5 text-[#0E9F6E]" />
