@@ -143,25 +143,26 @@ export default function SettingsPage() {
     <AppShell>
       <div className="space-y-6">
         <div>
-          <h1 className="font-display text-2xl font-bold">Sécurité, Confidentialité & Offres</h1>
-          <p className="text-xs text-[#777777]">
+          <h1 className="font-display text-2xl font-extrabold">
+            Sécurité, Confidentialité & Offres
+          </h1>
+          <p className="text-xs text-[#666B75]">
             Contrôle RGPD complet, vérifications d&apos;identité et gestion de votre formule.
           </p>
         </div>
 
         {msg && (
-          <div className="rounded-xl bg-[#E8F4EE] text-[#1F7A53] px-4 py-2.5 text-xs font-semibold">
+          <div className="rounded-2xl bg-[#ECFDF5] text-[#0E9F6E] px-4 py-3 text-xs font-bold">
             {msg}
           </div>
         )}
 
-        {/* Abonnements */}
-        <section className="rounded-3xl bg-white border border-[#E9E7E2] p-6 space-y-4">
+        <section className="rounded-[28px] bg-white border border-[#E3E6EC] p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="font-display text-lg font-bold">Mon abonnement</h2>
-              <p className="text-xs text-[#777777]">
-                Formule active : <strong>{String(sub?.plan || "FREE")}</strong> ·{" "}
+              <h2 className="font-display text-lg font-extrabold">Mon abonnement</h2>
+              <p className="text-xs text-[#666B75]">
+                Formule active : <strong className="text-[#111111]">{String(sub?.plan || "FREE")}</strong> ·{" "}
                 {String(sub?.daily_likes_limit || 10)} likes/jour ·{" "}
                 {String(sub?.super_likes_balance || 0)} Coup(s) de cœur ·{" "}
                 {String(sub?.boosts_balance || 0)} Boost(s)
@@ -171,14 +172,14 @@ export default function SettingsPage() {
               <button
                 type="button"
                 onClick={() => buyPack("COUP_DE_COEUR_5")}
-                className="px-3.5 py-2 rounded-full border border-[#E9E7E2] text-xs font-semibold hover:border-[#F16C4B] cursor-pointer"
+                className="px-4 py-2 rounded-full bg-[#F5F6F8] hover:bg-[#EEF2FF] hover:text-[#1B4BFF] text-xs font-bold cursor-pointer"
               >
                 +5 Coups de cœur (9,90 €)
               </button>
               <button
                 type="button"
                 onClick={() => buyPack("BOOST_3")}
-                className="px-3.5 py-2 rounded-full border border-[#E9E7E2] text-xs font-semibold hover:border-[#F16C4B] cursor-pointer"
+                className="px-4 py-2 rounded-full bg-[#F5F6F8] hover:bg-[#EEF2FF] hover:text-[#1B4BFF] text-xs font-bold cursor-pointer"
               >
                 +3 Boosts (12,90 €)
               </button>
@@ -195,20 +196,22 @@ export default function SettingsPage() {
               return (
                 <div
                   key={p.id}
-                  className={`rounded-2xl p-4 border ${
-                    active ? "border-[#F16C4B] bg-[#F8F7F4]" : "border-[#E9E7E2]"
+                  className={`rounded-2xl p-5 border ${
+                    active ? "border-[#1B4BFF] bg-[#EEF2FF]/50" : "border-[#E3E6EC]"
                   }`}
                 >
-                  <div className="font-semibold text-sm">{p.title}</div>
-                  <div className="font-display text-xl font-bold tabular-nums mt-0.5">{p.price}</div>
+                  <div className="font-bold text-sm">{p.title}</div>
+                  <div className="font-display text-xl font-extrabold tabular-nums mt-0.5">
+                    {p.price}
+                  </div>
                   <button
                     type="button"
                     disabled={active}
                     onClick={() => changePlan(p.id)}
-                    className={`mt-3 w-full py-2 rounded-full text-xs font-semibold cursor-pointer ${
+                    className={`mt-4 w-full py-2.5 rounded-full text-xs font-bold cursor-pointer ${
                       active
-                        ? "bg-[#151515] text-white opacity-60 cursor-default"
-                        : "bg-[#151515] text-white hover:bg-[#292929]"
+                        ? "bg-[#111111] text-white opacity-55 cursor-default"
+                        : "bg-[#1B4BFF] text-white hover:bg-[#103BE0]"
                     }`}
                   >
                     {active ? "Formule actuelle" : `Choisir ${p.title}`}
@@ -219,18 +222,18 @@ export default function SettingsPage() {
           </div>
 
           {payments.length > 0 && (
-            <div className="pt-2 border-t border-[#E9E7E2]">
-              <div className="text-xs font-semibold text-[#777777] mb-2">Historique des factures</div>
-              <div className="space-y-1">
+            <div className="pt-3 border-t border-[#E3E6EC]">
+              <div className="text-xs font-bold text-[#666B75] mb-2">Historique des factures</div>
+              <div className="space-y-1.5">
                 {payments.map((pay) => (
                   <div
                     key={String(pay.id)}
-                    className="flex items-center justify-between text-xs bg-[#F8F7F4] px-3 py-2 rounded-lg"
+                    className="flex items-center justify-between text-xs bg-[#F5F6F8] px-3.5 py-2.5 rounded-xl"
                   >
                     <span>
                       Facture {String(pay.invoice_number)} · {String(pay.kind)}
                     </span>
-                    <span className="font-semibold tabular-nums">
+                    <span className="font-bold tabular-nums">
                       {(Number(pay.amount_cents) / 100).toFixed(2)} €
                     </span>
                   </div>
@@ -240,9 +243,8 @@ export default function SettingsPage() {
           )}
         </section>
 
-        {/* Vérifications */}
-        <section className="rounded-3xl bg-white border border-[#E9E7E2] p-6 space-y-4">
-          <h2 className="font-display text-lg font-bold">Vérification & Confiance</h2>
+        <section className="rounded-[28px] bg-white border border-[#E3E6EC] p-6 space-y-4">
+          <h2 className="font-display text-lg font-extrabold">Vérification & Confiance</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {[
               { type: "SELFIE" as const, label: "Selfie & Cohérence" },
@@ -253,21 +255,21 @@ export default function SettingsPage() {
               return (
                 <div
                   key={v.type}
-                  className="rounded-2xl bg-[#F8F7F4] border border-[#E9E7E2] p-4 flex items-center justify-between gap-2"
+                  className="rounded-2xl bg-[#F5F6F8] p-4 flex items-center justify-between gap-2"
                 >
                   <div>
-                    <div className="text-xs font-semibold">{v.label}</div>
-                    <div className="text-[11px] text-[#777777]">
+                    <div className="text-xs font-bold">{v.label}</div>
+                    <div className="text-[11px] text-[#666B75]">
                       {ok ? "Vérifié" : "Non vérifié (déclaratif)"}
                     </div>
                   </div>
                   {ok ? (
-                    <CheckCircle2 className="w-5 h-5 text-[#1F7A53]" />
+                    <CheckCircle2 className="w-5 h-5 text-[#0E9F6E]" />
                   ) : (
                     <button
                       type="button"
                       onClick={() => verifyBadge(v.type)}
-                      className="px-3 py-1.5 rounded-full bg-[#151515] text-white text-[11px] font-semibold cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-full bg-[#111111] text-white text-[11px] font-bold cursor-pointer"
                     >
                       Vérifier
                     </button>
@@ -278,14 +280,13 @@ export default function SettingsPage() {
           </div>
         </section>
 
-        {/* Confidentialité & RGPD */}
-        <section className="rounded-3xl bg-white border border-[#E9E7E2] p-6 space-y-4">
+        <section className="rounded-[28px] bg-white border border-[#E3E6EC] p-6 space-y-4">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-[#F16C4B]" />
-            <h2 className="font-display text-lg font-bold">Confidentialité & Contrôles RGPD</h2>
+            <ShieldCheck className="w-5 h-5 text-[#1B4BFF]" />
+            <h2 className="font-display text-lg font-extrabold">Confidentialité & Contrôles RGPD</h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-medium">
             {[
               { key: "show_exact_city", label: "Afficher ma ville sur mon profil" },
               { key: "show_profession", label: "Afficher ma profession" },
@@ -296,7 +297,7 @@ export default function SettingsPage() {
             ].map((item) => (
               <label
                 key={item.key}
-                className="flex items-center justify-between gap-2 rounded-xl bg-[#F8F7F4] p-3 cursor-pointer"
+                className="flex items-center justify-between gap-2 rounded-2xl bg-[#F5F6F8] p-3.5 cursor-pointer"
               >
                 <span>{item.label}</span>
                 <input
@@ -306,12 +307,12 @@ export default function SettingsPage() {
                     const next = { ...privacy, [item.key]: e.target.checked ? 1 : 0 };
                     savePrivacy(next);
                   }}
-                  className="accent-[#F16C4B]"
+                  className="accent-[#1B4BFF]"
                 />
               </label>
             ))}
 
-            <label className="flex items-center justify-between gap-2 rounded-xl bg-[#F8F7F4] p-3 cursor-pointer">
+            <label className="flex items-center justify-between gap-2 rounded-2xl bg-[#F5F6F8] p-3.5 cursor-pointer">
               <span>Suspendre temporairement mon profil (mode pause)</span>
               <input
                 type="checkbox"
@@ -319,10 +320,10 @@ export default function SettingsPage() {
                 onChange={(e) =>
                   savePrivacy(privacy, { ...userAccount, is_paused: e.target.checked ? 1 : 0 })
                 }
-                className="accent-[#F16C4B]"
+                className="accent-[#1B4BFF]"
               />
             </label>
-            <label className="flex items-center justify-between gap-2 rounded-xl bg-[#F8F7F4] p-3 cursor-pointer">
+            <label className="flex items-center justify-between gap-2 rounded-2xl bg-[#F5F6F8] p-3.5 cursor-pointer">
               <span>Mode invisible (visibilité limitée)</span>
               <input
                 type="checkbox"
@@ -330,20 +331,17 @@ export default function SettingsPage() {
                 onChange={(e) =>
                   savePrivacy(privacy, { ...userAccount, invisible_mode: e.target.checked ? 1 : 0 })
                 }
-                className="accent-[#F16C4B]"
+                className="accent-[#1B4BFF]"
               />
             </label>
           </div>
 
           {blocked.length > 0 && (
-            <div className="pt-2 border-t border-[#E9E7E2] text-xs">
-              <div className="font-semibold mb-1">Utilisateurs bloqués ({blocked.length})</div>
+            <div className="pt-2 border-t border-[#E3E6EC] text-xs">
+              <div className="font-bold mb-1.5">Utilisateurs bloqués ({blocked.length})</div>
               <div className="flex flex-wrap gap-2">
                 {blocked.map((b) => (
-                  <span
-                    key={b.id}
-                    className="px-2.5 py-1 rounded-full bg-[#F8F7F4] border border-[#E9E7E2]"
-                  >
+                  <span key={b.id} className="px-3 py-1 rounded-full bg-[#F5F6F8] font-medium">
                     {b.display_name}
                   </span>
                 ))}
@@ -351,11 +349,11 @@ export default function SettingsPage() {
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#E9E7E2]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#E3E6EC]">
             <button
               type="button"
               onClick={downloadGdprExport}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-[#151515] text-xs font-semibold cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#F5F6F8] hover:bg-[#ECEEF2] text-xs font-bold cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>Télécharger mes données (JSON RGPD)</span>
@@ -363,7 +361,7 @@ export default function SettingsPage() {
             <button
               type="button"
               onClick={deleteAccount}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#FCECEB] text-[#C93B2B] text-xs font-semibold cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#FEF2F2] text-[#DC2626] text-xs font-bold cursor-pointer"
             >
               <Trash2 className="w-4 h-4" />
               <span>Supprimer définitivement mon compte</span>

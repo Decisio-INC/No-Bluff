@@ -73,24 +73,24 @@ export default function AdminPage() {
   return (
     <AppShell>
       <div className="space-y-6">
-        <div className="flex items-center gap-2">
-          <Shield className="w-6 h-6 text-[#F16C4B]" />
+        <div className="flex items-center gap-2.5">
+          <Shield className="w-6 h-6 text-[#1B4BFF]" />
           <div>
-            <h1 className="font-display text-2xl font-bold">Back-office Administrateur NO BLUFF</h1>
-            <p className="text-xs text-[#777777]">
-              Modération priorisée, configuration du matching et journal d&apos;audit (sans accès libre aux données intimes).
+            <h1 className="font-display text-2xl font-extrabold">Back-office Administrateur</h1>
+            <p className="text-xs text-[#666B75]">
+              Modération priorisée, réglage du matching et journal d&apos;audit (sans accès libre aux données intimes).
             </p>
           </div>
         </div>
 
         {error && (
-          <div className="rounded-2xl bg-[#FCECEB] text-[#C93B2B] p-4 text-sm font-medium">
+          <div className="rounded-2xl bg-[#FEF2F2] text-[#DC2626] p-4 text-sm font-medium">
             {error} Connecte-toi avec <code>admin@nobluff.fr</code> pour ouvrir le back-office.
           </div>
         )}
 
         {msg && (
-          <div className="inline-flex items-center gap-2 rounded-xl bg-[#E8F4EE] text-[#1F7A53] px-4 py-2 text-xs font-semibold">
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#ECFDF5] text-[#0E9F6E] px-4 py-2 text-xs font-bold">
             <Check className="w-4 h-4" />
             <span>{msg}</span>
           </div>
@@ -98,11 +98,10 @@ export default function AdminPage() {
 
         {data && (
           <>
-            {/* KPIs */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {[
                 { label: "Utilisateurs", val: data.kpis.totalUsers },
-                { label: "Activation (≥70%)", val: `${data.kpis.activationRate} %` },
+                { label: "Activation (≥70%)", val: `${data.kpis.activationRate}%` },
                 { label: "Matchs actifs", val: data.kpis.totalMatches },
                 { label: "Messages", val: data.kpis.totalMessages },
                 { label: "Abonnés payants", val: data.kpis.paidSubs },
@@ -113,11 +112,8 @@ export default function AdminPage() {
                 { label: "Signalements ouverts", val: data.kpis.openReports },
                 { label: "Likes envoyés", val: data.kpis.totalLikes },
               ].map((k) => (
-                <div
-                  key={k.label}
-                  className="rounded-2xl bg-white border border-[#E9E7E2] p-4"
-                >
-                  <div className="text-xs text-[#777777]">{k.label}</div>
+                <div key={k.label} className="rounded-2xl bg-[#F5F6F8] p-4">
+                  <div className="text-xs text-[#666B75] font-medium">{k.label}</div>
                   <div className="font-display text-2xl font-extrabold tabular-nums mt-1">
                     {k.val}
                   </div>
@@ -125,32 +121,33 @@ export default function AdminPage() {
               ))}
             </div>
 
-            {/* Matching Weights */}
             {weights && (
-              <section className="rounded-3xl bg-white border border-[#E9E7E2] p-6 space-y-4">
+              <section className="rounded-[28px] bg-white border border-[#E3E6EC] p-6 space-y-4">
                 <div className="flex items-center justify-between">
-                  <h2 className="font-display text-lg font-bold">
+                  <h2 className="font-display text-lg font-extrabold">
                     Pondération du moteur de matching
                   </h2>
                   <button
                     type="button"
                     onClick={saveWeights}
-                    className="px-4 py-2 rounded-full bg-[#151515] text-white text-xs font-semibold cursor-pointer"
+                    className="px-5 py-2.5 rounded-full bg-[#1B4BFF] text-white text-xs font-bold cursor-pointer"
                   >
                     Enregistrer les poids
                   </button>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {(Object.keys(weights) as Array<keyof MatchingDimensionWeights>).map((key) => (
-                    <div key={key} className="rounded-xl bg-[#F8F7F4] p-3">
-                      <label className="block text-[11px] font-medium text-[#777777]">{key}</label>
+                    <div key={key} className="rounded-2xl bg-[#F5F6F8] p-3.5">
+                      <label className="block text-[11px] font-semibold text-[#666B75]">
+                        {key}
+                      </label>
                       <input
                         type="number"
                         value={weights[key]}
                         onChange={(e) =>
                           setWeights({ ...weights, [key]: Number(e.target.value) })
                         }
-                        className="w-full mt-1 rounded-lg border border-[#E9E7E2] bg-white px-2.5 py-1.5 text-sm font-semibold tabular-nums"
+                        className="w-full mt-1 rounded-xl border border-[#E3E6EC] bg-white px-3 py-1.5 text-sm font-bold tabular-nums"
                       />
                     </div>
                   ))}
@@ -158,22 +155,21 @@ export default function AdminPage() {
               </section>
             )}
 
-            {/* Reports Queue */}
-            <section className="rounded-3xl bg-white border border-[#E9E7E2] p-6 space-y-3">
+            <section className="rounded-[28px] bg-white border border-[#E3E6EC] p-6 space-y-3">
               <div className="flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-[#F16C4B]" />
-                <h2 className="font-display text-lg font-bold">File de modération</h2>
+                <AlertTriangle className="w-4 h-4 text-[#1B4BFF]" />
+                <h2 className="font-display text-lg font-extrabold">File de modération</h2>
               </div>
               {data.reports.map((r) => (
                 <div
                   key={String(r.id)}
-                  className="rounded-2xl bg-[#F8F7F4] border border-[#E9E7E2] p-4 flex flex-wrap items-center justify-between gap-3"
+                  className="rounded-2xl bg-[#F5F6F8] p-4 flex flex-wrap items-center justify-between gap-3"
                 >
                   <div className="space-y-0.5 text-xs">
-                    <div className="font-semibold">
+                    <div className="font-bold">
                       [{String(r.priority)}] {String(r.reason)} · Cible : {String(r.reported_name)}
                     </div>
-                    <div className="text-[#777777]">
+                    <div className="text-[#666B75]">
                       Par {String(r.reporter_name)} · Statut : <strong>{String(r.status)}</strong>
                     </div>
                   </div>
@@ -182,14 +178,14 @@ export default function AdminPage() {
                       <button
                         type="button"
                         onClick={() => moderateReport(String(r.id), "DISMISSED")}
-                        className="px-3 py-1.5 rounded-full border border-[#E9E7E2] bg-white text-xs cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-full bg-white border border-[#E3E6EC] text-xs font-semibold cursor-pointer"
                       >
                         Classer
                       </button>
                       <button
                         type="button"
                         onClick={() => moderateReport(String(r.id), "RESOLVED")}
-                        className="px-3 py-1.5 rounded-full bg-[#151515] text-white text-xs cursor-pointer"
+                        className="px-3.5 py-1.5 rounded-full bg-[#111111] text-white text-xs font-semibold cursor-pointer"
                       >
                         Résoudre
                       </button>
@@ -199,13 +195,12 @@ export default function AdminPage() {
               ))}
             </section>
 
-            {/* Users Management */}
-            <section className="rounded-3xl bg-white border border-[#E9E7E2] p-6 space-y-3">
-              <h2 className="font-display text-lg font-bold">Gestion des utilisateurs</h2>
+            <section className="rounded-[28px] bg-white border border-[#E3E6EC] p-6 space-y-3">
+              <h2 className="font-display text-lg font-extrabold">Gestion des utilisateurs</h2>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E9E7E2] text-[#777777]">
+                    <tr className="border-b border-[#E3E6EC] text-[#666B75]">
                       <th className="py-2 pr-3">Membre</th>
                       <th className="py-2 pr-3">Ville</th>
                       <th className="py-2 pr-3">Complétude</th>
@@ -216,26 +211,26 @@ export default function AdminPage() {
                   </thead>
                   <tbody>
                     {data.users.map((u) => (
-                      <tr key={String(u.id)} className="border-b border-[#E9E7E2]/60">
-                        <td className="py-2.5 pr-3 font-medium">
+                      <tr key={String(u.id)} className="border-b border-[#E3E6EC]/60">
+                        <td className="py-2.5 pr-3 font-semibold">
                           {String(u.display_name)} ({String(u.email)})
                         </td>
                         <td className="py-2.5 pr-3">{String(u.city)}</td>
-                        <td className="py-2.5 pr-3 tabular-nums">{String(u.completeness_score)} %</td>
+                        <td className="py-2.5 pr-3 tabular-nums">{String(u.completeness_score)}%</td>
                         <td className="py-2.5 pr-3">{String(u.plan)}</td>
-                        <td className="py-2.5 pr-3 font-semibold">{String(u.status)}</td>
+                        <td className="py-2.5 pr-3 font-bold">{String(u.status)}</td>
                         <td className="py-2.5 flex gap-1.5">
                           <button
                             type="button"
                             onClick={() => setUserStatus(String(u.id), "ACTIVE")}
-                            className="px-2.5 py-1 rounded bg-[#E8F4EE] text-[#1F7A53] cursor-pointer"
+                            className="px-2.5 py-1 rounded-full bg-[#ECFDF5] text-[#0E9F6E] font-semibold cursor-pointer"
                           >
                             Activer
                           </button>
                           <button
                             type="button"
                             onClick={() => setUserStatus(String(u.id), "SUSPENDED")}
-                            className="px-2.5 py-1 rounded bg-[#FDF4E7] text-[#C87D20] cursor-pointer"
+                            className="px-2.5 py-1 rounded-full bg-[#FFFBEB] text-[#B45309] font-semibold cursor-pointer"
                           >
                             Suspendre
                           </button>

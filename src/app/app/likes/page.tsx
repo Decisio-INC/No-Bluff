@@ -70,25 +70,25 @@ export default function LikesPage() {
     <AppShell>
       <div className="space-y-6">
         <div>
-          <h1 className="font-display text-2xl font-bold">Likes reçus & envoyés</h1>
-          <p className="text-xs text-[#777777]">
-            Chaque intérêt affiche le point précis liké, le message et votre compatibilité mutuelle.
+          <h1 className="font-display text-2xl font-extrabold">Likes reçus & envoyés</h1>
+          <p className="text-xs text-[#666B75]">
+            Chaque intérêt affiche la cible exacte, le message et votre compatibilité A ↔ B.
           </p>
         </div>
 
         {banner && (
-          <div className="rounded-2xl bg-[#151515] text-white p-4 flex items-center justify-between gap-3 text-xs font-medium">
+          <div className="rounded-2xl bg-[#111111] text-white p-4 flex items-center justify-between gap-3 text-xs font-semibold">
             <span>{banner}</span>
-            <Link href="/app/messages" className="text-[#F16C4B] underline font-semibold">
+            <Link href="/app/messages" className="text-[#60A5FA] underline">
               Ouvrir Messages →
             </Link>
           </div>
         )}
 
         {loading ? (
-          <div className="text-sm text-[#777777]">Chargement...</div>
+          <div className="text-sm text-[#666B75]">Chargement...</div>
         ) : received.length === 0 ? (
-          <div className="rounded-2xl bg-white border border-[#E9E7E2] p-8 text-center text-sm text-[#777777]">
+          <div className="rounded-[28px] bg-[#F5F6F8] p-10 text-center text-sm text-[#666B75]">
             Aucun intérêt en attente pour le moment.
           </div>
         ) : (
@@ -96,21 +96,21 @@ export default function LikesPage() {
             {received.map((item) => (
               <div
                 key={item.likeId}
-                className="rounded-3xl bg-white border border-[#E9E7E2] p-5 space-y-4"
+                className="rounded-[28px] bg-white border border-[#E3E6EC] p-6 space-y-4"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <h2 className="font-display text-xl font-bold">
+                      <h2 className="font-display text-xl font-extrabold">
                         {item.sender.displayName}, {item.sender.age}
                       </h2>
                       {item.isSuperLike && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#F16C4B] text-white text-[11px] font-semibold">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#1B4BFF] text-white text-[11px] font-bold">
                           <Star className="w-3 h-3" /> Coup de cœur
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-[#777777]">
+                    <p className="text-xs text-[#666B75] mt-0.5">
                       {item.sender.approximateArea} · Cible : {item.targetType}
                     </p>
                   </div>
@@ -119,7 +119,7 @@ export default function LikesPage() {
                     <button
                       type="button"
                       onClick={() => blockUser(item.sender.userId)}
-                      className="p-2.5 rounded-full border border-[#E9E7E2] text-[#777777] hover:text-[#C93B2B] cursor-pointer"
+                      className="p-2.5 rounded-full bg-[#F5F6F8] text-[#666B75] hover:text-[#DC2626] cursor-pointer"
                       title="Bloquer"
                     >
                       <Ban className="w-4 h-4" />
@@ -127,22 +127,22 @@ export default function LikesPage() {
                     <button
                       type="button"
                       onClick={() => respond(item.likeId, "DECLINE")}
-                      className="inline-flex items-center gap-1 px-4 py-2 rounded-full border border-[#E9E7E2] text-xs font-semibold cursor-pointer"
+                      className="inline-flex items-center gap-1 px-4 py-2.5 rounded-full bg-[#F5F6F8] text-xs font-bold cursor-pointer"
                     >
                       <X className="w-4 h-4" /> Refuser
                     </button>
                     <button
                       type="button"
                       onClick={() => respond(item.likeId, "ACCEPT")}
-                      className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-[#151515] text-white text-xs font-semibold cursor-pointer"
+                      className="inline-flex items-center gap-1 px-5 py-2.5 rounded-full bg-[#1B4BFF] text-white text-xs font-bold cursor-pointer"
                     >
-                      <Check className="w-4 h-4 text-[#F16C4B]" /> Accepter
+                      <Check className="w-4 h-4" /> Accepter
                     </button>
                   </div>
                 </div>
 
                 {item.comment && (
-                  <div className="rounded-2xl bg-[#F8F7F4] border border-[#D9C6AC] p-3.5 text-sm text-[#151515]">
+                  <div className="rounded-2xl bg-[#EEF2FF] p-4 text-sm text-[#111111]">
                     « {item.comment} »
                   </div>
                 )}
@@ -162,18 +162,18 @@ export default function LikesPage() {
               {sent.map((s) => (
                 <div
                   key={s.likeId}
-                  className="rounded-2xl bg-white border border-[#E9E7E2] p-4 flex items-center justify-between"
+                  className="rounded-2xl bg-[#F5F6F8] p-4 flex items-center justify-between"
                 >
                   <div>
                     <div className="font-semibold text-sm">
                       {s.receiver?.displayName || "Profil"}
                     </div>
-                    <div className="text-xs text-[#777777]">
-                      Statut : {s.status === "ACCEPTED" ? "Match accepté" : "En attente"}
+                    <div className="text-xs text-[#666B75]">
+                      {s.status === "ACCEPTED" ? "Match accepté" : "En attente"}
                     </div>
                   </div>
                   {s.isSuperLike && (
-                    <span className="text-[11px] font-semibold text-[#F16C4B]">Coup de cœur</span>
+                    <span className="text-[11px] font-bold text-[#1B4BFF]">Coup de cœur</span>
                   )}
                 </div>
               ))}

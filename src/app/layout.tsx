@@ -30,7 +30,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr" className={`${manrope.variable} ${inter.variable}`}>
-      <body className="min-h-screen bg-[#F8F7F4] text-[#151515]">{children}</body>
+      <body className="min-h-screen bg-white text-[#111111]">{children}</body>
     </html>
   );
 }

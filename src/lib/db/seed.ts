@@ -19,16 +19,21 @@ export const PROMPT_CATALOG = [
 function makeAvatarSvgDataUri(initials: string, bg: string, accent: string): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="750" viewBox="0 0 600 750">
     <defs>
-      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <linearGradient id="g" x1="0" y1="0" x2="0.8" y2="1">
         <stop offset="0%" stop-color="${bg}"/>
-        <stop offset="100%" stop-color="#151515"/>
+        <stop offset="100%" stop-color="#111111"/>
       </linearGradient>
+      <radialGradient id="halo" cx="50%" cy="38%" r="45%">
+        <stop offset="0%" stop-color="${accent}" stop-opacity="0.38"/>
+        <stop offset="100%" stop-color="${accent}" stop-opacity="0"/>
+      </radialGradient>
     </defs>
     <rect width="600" height="750" fill="url(#g)"/>
-    <circle cx="480" cy="140" r="140" fill="${accent}" opacity="0.22"/>
-    <circle cx="130" cy="610" r="170" fill="#D9C6AC" opacity="0.14"/>
-    <text x="300" y="385" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="700" font-size="136" fill="#F8F7F4" letter-spacing="6">${initials}</text>
-    <text x="300" y="445" text-anchor="middle" font-family="system-ui, sans-serif" font-size="22" fill="#D9C6AC" letter-spacing="4">PROFIL DÉMO FICTIF</text>
+    <rect width="600" height="750" fill="url(#halo)"/>
+    <!-- Silhouette éditoriale épurée -->
+    <circle cx="300" cy="275" r="88" fill="#FFFFFF" fill-opacity="0.14"/>
+    <path d="M140 690C140 535 210 455 300 455C390 455 460 535 460 690" fill="#FFFFFF" fill-opacity="0.12"/>
+    <text x="300" y="295" text-anchor="middle" font-family="system-ui, sans-serif" font-weight="800" font-size="68" fill="#FFFFFF" letter-spacing="4">${initials}</text>
   </svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }

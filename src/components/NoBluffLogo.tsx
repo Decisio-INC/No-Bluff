@@ -9,56 +9,29 @@ export function NoBluffLogo({
   showTagline = false,
   darkSurface = false,
 }: NoBluffLogoProps) {
-  const iconDims = size === "sm" ? "w-7 h-7" : size === "lg" ? "w-11 h-11" : "w-9 h-9";
-  const textCls =
-    size === "sm" ? "text-base" : size === "lg" ? "text-2xl" : "text-lg";
-  const primaryText = darkSurface ? "text-[#F8F7F4]" : "text-[#151515]";
-  const subText = darkSurface ? "text-[#D9C6AC]" : "text-[#777777]";
+  const iconDims = size === "sm" ? "w-7 h-7" : size === "lg" ? "w-10 h-10" : "w-8 h-8";
+  const textCls = size === "sm" ? "text-base" : size === "lg" ? "text-2xl" : "text-lg";
+  const primaryText = darkSurface ? "text-white" : "text-[#111111]";
+  const pillarFill = darkSurface ? "#FFFFFF" : "#111111";
+  const subText = darkSurface ? "text-white/60" : "text-[#666B75]";
 
   return (
     <div className="inline-flex items-center gap-2.5 select-none">
-      <svg
-        viewBox="0 0 64 64"
-        fill="none"
-        className={`${iconDims} shrink-0`}
-        aria-hidden="true"
-      >
-        <rect
-          x="6"
-          y="10"
-          width="38"
-          height="46"
-          rx="8"
-          fill="#292929"
-          stroke="#D9C6AC"
-          strokeWidth="2.5"
-        />
-        <rect
-          x="20"
-          y="8"
-          width="38"
-          height="46"
-          rx="8"
-          fill="#151515"
-          stroke={darkSurface ? "#F8F7F4" : "#151515"}
-          strokeWidth="2.5"
-        />
-        <path
-          d="M27 42L51 18"
-          stroke="#F16C4B"
-          strokeWidth="4.2"
-          strokeLinecap="round"
-        />
-        <circle cx="31" cy="21" r="4" fill="#F8F7F4" />
-        <circle cx="47" cy="39" r="4" fill="#D9C6AC" />
+      {/* Monogramme N mathématique : 2 piliers parallèles (A et B) reliés par l'axe Cobalt #1B4BFF */}
+      <svg viewBox="0 0 64 64" fill="none" className={`${iconDims} shrink-0`} aria-hidden="true">
+        <rect x="10" y="10" width="14" height="44" rx="7" fill={pillarFill} />
+        <rect x="40" y="10" width="14" height="44" rx="7" fill={pillarFill} />
+        <path d="M17 17L47 47" stroke="#1B4BFF" strokeWidth="14" strokeLinecap="round" />
       </svg>
 
       <div className="leading-none">
-        <div className={`font-display font-extrabold tracking-tight ${textCls} ${primaryText}`}>
-          NO BLUFF<span className="text-[#F16C4B]">.</span>
+        <div
+          className={`font-display font-extrabold tracking-[-0.04em] ${textCls} ${primaryText}`}
+        >
+          NO BLUFF
         </div>
         {showTagline && (
-          <div className={`text-[10px] font-semibold uppercase tracking-[0.16em] mt-1 ${subText}`}>
+          <div className={`text-[9px] font-bold uppercase tracking-[0.2em] mt-1 ${subText}`}>
             CARTE SUR TABLE
           </div>
         )}

@@ -131,20 +131,19 @@ export default function MessagesPage() {
     <AppShell>
       <div className="space-y-4">
         <div>
-          <h1 className="font-display text-2xl font-bold">Messages</h1>
-          <p className="text-xs text-[#777777]">
+          <h1 className="font-display text-2xl font-extrabold">Messages</h1>
+          <p className="text-xs text-[#666B75]">
             Échanges uniquement entre matchs réciproques. Modération active et blocage immédiat.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 min-h-[540px]">
-          {/* Matches sidebar */}
-          <aside className="md:col-span-4 rounded-3xl bg-white border border-[#E9E7E2] p-3 space-y-2">
-            <div className="text-xs font-semibold uppercase tracking-wider text-[#777777] px-2 py-1">
+          <aside className="md:col-span-4 rounded-[28px] bg-[#F5F6F8] p-3 space-y-2">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[#666B75] px-2 py-1">
               Matchs actifs ({matches.length})
             </div>
             {matches.length === 0 ? (
-              <p className="text-xs text-[#777777] px-2 py-4">
+              <p className="text-xs text-[#666B75] px-2 py-4">
                 Aucun match actif pour l&apos;instant.
               </p>
             ) : (
@@ -156,21 +155,21 @@ export default function MessagesPage() {
                     setActiveConvId(m.conversationId);
                     setActiveMatchId(m.matchId);
                   }}
-                  className={`w-full text-left rounded-2xl p-3 border transition-colors cursor-pointer ${
+                  className={`w-full text-left rounded-2xl p-3.5 transition-colors cursor-pointer ${
                     activeConvId === m.conversationId
-                      ? "bg-[#151515] text-white border-[#151515]"
-                      : "bg-[#F8F7F4] border-[#E9E7E2] hover:border-[#151515]"
+                      ? "bg-[#111111] text-white"
+                      : "bg-white hover:bg-[#ECEEF2]"
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-sm">{m.partner.displayName}</span>
-                    <span className="text-xs font-bold tabular-nums text-[#F16C4B]">
-                      {m.mutualScore} %
+                    <span className="font-bold text-sm">{m.partner.displayName}</span>
+                    <span className="text-xs font-extrabold tabular-nums text-[#0E9F6E]">
+                      {m.mutualScore}%
                     </span>
                   </div>
                   <p
                     className={`text-xs truncate mt-1 ${
-                      activeConvId === m.conversationId ? "text-[#D9C6AC]" : "text-[#777777]"
+                      activeConvId === m.conversationId ? "text-white/70" : "text-[#666B75]"
                     }`}
                   >
                     {m.lastMessage?.body || "C'est réciproque. À vous de jouer."}
@@ -180,20 +179,19 @@ export default function MessagesPage() {
             )}
           </aside>
 
-          {/* Chat panel */}
-          <section className="md:col-span-8 rounded-3xl bg-white border border-[#E9E7E2] flex flex-col justify-between overflow-hidden">
+          <section className="md:col-span-8 rounded-[28px] bg-white border border-[#E3E6EC] flex flex-col justify-between overflow-hidden">
             {!partner ? (
-              <div className="p-10 text-center text-sm text-[#777777] my-auto">
+              <div className="p-10 text-center text-sm text-[#666B75] my-auto">
                 Sélectionne un match pour ouvrir la conversation.
               </div>
             ) : (
               <>
-                <div className="p-4 border-b border-[#E9E7E2] flex items-center justify-between gap-3">
+                <div className="p-4 border-b border-[#E3E6EC] flex items-center justify-between gap-3">
                   <div>
                     <div className="font-display font-bold text-base">
                       {partner.displayName}, {partner.age}
                     </div>
-                    <div className="text-xs text-[#777777]">
+                    <div className="text-xs text-[#666B75]">
                       {partner.approximateArea} · Compatibilité {partner.compatibility?.mutualScore}%
                     </div>
                   </div>
@@ -201,22 +199,21 @@ export default function MessagesPage() {
                     <button
                       type="button"
                       onClick={unmatchCurrent}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-[#E9E7E2] text-xs hover:border-[#151515] cursor-pointer"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#F5F6F8] text-xs font-semibold hover:bg-[#ECEEF2] cursor-pointer"
                     >
                       <Unlink className="w-3.5 h-3.5" /> Fin du match
                     </button>
                     <button
                       type="button"
                       onClick={blockPartner}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-[#E9E7E2] text-xs text-[#C93B2B] hover:bg-[#FCECEB] cursor-pointer"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#FEF2F2] text-xs font-semibold text-[#DC2626] cursor-pointer"
                     >
                       <Ban className="w-3.5 h-3.5" /> Bloquer
                     </button>
                   </div>
                 </div>
 
-                {/* Messages list */}
-                <div className="flex-1 p-4 space-y-3 max-h-[380px] overflow-y-auto bg-[#F8F7F4]/50">
+                <div className="flex-1 p-4 space-y-3 max-h-[380px] overflow-y-auto bg-[#F5F6F8]/60">
                   {messages.map((msg) => {
                     const isPartner = msg.sender_id === partner.userId;
                     return (
@@ -227,25 +224,25 @@ export default function MessagesPage() {
                         <div
                           className={`max-w-[82%] rounded-2xl px-4 py-2.5 text-sm ${
                             isPartner
-                              ? "bg-white border border-[#E9E7E2] text-[#151515]"
-                              : "bg-[#151515] text-[#F8F7F4]"
+                              ? "bg-white border border-[#E3E6EC] text-[#111111]"
+                              : "bg-[#1B4BFF] text-white"
                           }`}
                         >
                           <p>{msg.body}</p>
-                          <div className="flex items-center justify-end gap-2 mt-1 text-[10px] opacity-70">
+                          <div className="flex items-center justify-end gap-2 mt-1 text-[10px] opacity-75">
                             {msg.reaction && <span>{msg.reaction}</span>}
                             {!isPartner && msg.read_at && <span>Lu</span>}
                             <button
                               type="button"
                               onClick={() => reactMessage(msg.id, "👍")}
-                              className="hover:opacity-100 cursor-pointer"
+                              className="cursor-pointer"
                             >
                               👍
                             </button>
                             <button
                               type="button"
                               onClick={() => deleteLocalMessage(msg.id)}
-                              className="hover:text-[#F16C4B] cursor-pointer"
+                              className="cursor-pointer"
                               title="Supprimer pour moi"
                             >
                               <Trash2 className="w-3 h-3" />
@@ -257,12 +254,11 @@ export default function MessagesPage() {
                   })}
                 </div>
 
-                {/* Icebreakers & Composer */}
-                <div className="p-4 border-t border-[#E9E7E2] space-y-3 bg-white">
+                <div className="p-4 border-t border-[#E3E6EC] space-y-3 bg-white">
                   {icebreakers.length > 0 && (
                     <div className="space-y-1.5">
-                      <div className="flex items-center gap-1 text-[11px] font-semibold text-[#777777]">
-                        <Sparkles className="w-3.5 h-3.5 text-[#F16C4B]" />
+                      <div className="flex items-center gap-1 text-[11px] font-semibold text-[#666B75]">
+                        <Sparkles className="w-3.5 h-3.5 text-[#1B4BFF]" />
                         <span>Suggestions basées sur le profil visible :</span>
                       </div>
                       <div className="flex gap-2 overflow-x-auto pb-1">
@@ -271,7 +267,7 @@ export default function MessagesPage() {
                             key={idx}
                             type="button"
                             onClick={() => setDraft(s)}
-                            className="shrink-0 max-w-xs truncate px-3 py-1.5 rounded-full bg-[#F8F7F4] border border-[#E9E7E2] text-xs hover:border-[#F16C4B] cursor-pointer"
+                            className="shrink-0 max-w-xs truncate px-3.5 py-1.5 rounded-full bg-[#EEF2FF] text-[#1B4BFF] text-xs font-medium cursor-pointer"
                           >
                             {s}
                           </button>
@@ -280,7 +276,7 @@ export default function MessagesPage() {
                     </div>
                   )}
 
-                  {error && <div className="text-xs text-[#C93B2B] font-medium">{error}</div>}
+                  {error && <div className="text-xs text-[#DC2626] font-semibold">{error}</div>}
 
                   <form onSubmit={sendMessage} className="flex gap-2">
                     <input
@@ -288,11 +284,11 @@ export default function MessagesPage() {
                       value={draft}
                       onChange={(e) => setDraft(e.target.value)}
                       placeholder={`Écrire à ${partner.displayName}...`}
-                      className="flex-1 rounded-full border border-[#E9E7E2] bg-[#F8F7F4] px-4 py-2.5 text-sm outline-none focus:border-[#151515]"
+                      className="flex-1 rounded-full border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-3 text-sm outline-none focus:border-[#1B4BFF] focus:bg-white"
                     />
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#F16C4B] text-white text-sm font-semibold hover:bg-[#DC5838] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-6 py-3 rounded-full bg-[#1B4BFF] text-white text-sm font-semibold hover:bg-[#103BE0] cursor-pointer"
                     >
                       <Send className="w-4 h-4" />
                       <span className="hidden sm:inline">Envoyer</span>

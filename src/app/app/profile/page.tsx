@@ -159,7 +159,7 @@ export default function ProfilePage() {
   if (loading) {
     return (
       <AppShell>
-        <div className="p-8 text-sm text-[#777777]">Chargement du profil complet...</div>
+        <div className="p-8 text-sm text-[#666B75]">Chargement du profil...</div>
       </AppShell>
     );
   }
@@ -169,39 +169,37 @@ export default function ProfilePage() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="font-display text-2xl font-bold">Mon Profil & Mes Critères</h1>
-            <p className="text-xs text-[#777777]">
-              Complétude actuelle : <strong className="text-[#151515] tabular-nums">{completeness} %</strong> ·
+            <h1 className="font-display text-2xl font-extrabold">Mon Profil & Mes Critères</h1>
+            <p className="text-xs text-[#666B75]">
+              Complétude : <strong className="text-[#111111] tabular-nums">{completeness}%</strong> ·
               Chaque module est facultatif et contrôlable.
             </p>
           </div>
-          <div className="w-48 h-2.5 rounded-full bg-[#E9E7E2] overflow-hidden">
+          <div className="w-52 h-2.5 rounded-full bg-[#ECEEF2] overflow-hidden">
             <div
-              className="h-full bg-[#F16C4B] transition-all"
+              className="h-full bg-[#1B4BFF] transition-all"
               style={{ width: `${completeness}%` }}
             />
           </div>
         </div>
 
-        {/* AI Quality Tips */}
         {qualityTips.length > 0 && (
-          <div className="rounded-2xl bg-white border border-[#E9E7E2] p-4 space-y-1.5">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#151515]">
-              <Sparkles className="w-4 h-4 text-[#F16C4B]" />
+          <div className="rounded-[24px] bg-[#EEF2FF] p-4 space-y-1.5">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-[#1B4BFF]">
+              <Sparkles className="w-4 h-4" />
               <span>Conseils qualité du profil</span>
             </div>
             {qualityTips.map((t, i) => (
-              <p key={i} className="text-xs text-[#777777]">
+              <p key={i} className="text-xs text-[#2E3138]">
                 • {t.message}
               </p>
             ))}
           </div>
         )}
 
-        {/* Tabs */}
         <div className="flex gap-2 overflow-x-auto pb-1">
           {[
-            { id: "general", label: "Général, Intentions & Prompts" },
+            { id: "general", label: "Général & Prompts" },
             { id: "physical", label: "Physique & Mode de vie" },
             { id: "profin", label: "Pro & Finances" },
             { id: "intimacy", label: "Module Intime (Privé)" },
@@ -211,10 +209,10 @@ export default function ProfilePage() {
               key={t.id}
               type="button"
               onClick={() => setTab(t.id as typeof tab)}
-              className={`shrink-0 px-4 py-2 rounded-full text-xs font-semibold cursor-pointer ${
+              className={`shrink-0 px-4 py-2.5 rounded-full text-xs font-bold cursor-pointer transition-colors ${
                 tab === t.id
-                  ? "bg-[#151515] text-white"
-                  : "bg-white border border-[#E9E7E2] text-[#292929]"
+                  ? "bg-[#111111] text-white"
+                  : "bg-[#F5F6F8] text-[#2E3138] hover:bg-[#ECEEF2]"
               }`}
             >
               {t.label}
@@ -223,42 +221,42 @@ export default function ProfilePage() {
         </div>
 
         {statusMsg && (
-          <div className="inline-flex items-center gap-2 rounded-xl bg-[#E8F4EE] text-[#1F7A53] px-4 py-2.5 text-xs font-semibold">
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#ECFDF5] text-[#0E9F6E] px-4 py-2 text-xs font-bold">
             <Check className="w-4 h-4" />
             <span>{statusMsg}</span>
           </div>
         )}
 
-        <div className="rounded-3xl bg-white border border-[#E9E7E2] p-6 space-y-5">
+        <div className="rounded-[28px] bg-white border border-[#E3E6EC] p-6 space-y-5">
           {tab === "general" && (
             <>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium mb-1">Prénom ou pseudo</label>
+                  <label className="block text-xs font-semibold mb-1.5">Prénom ou pseudo</label>
                   <input
                     type="text"
                     value={String(profile.display_name || "")}
                     onChange={(e) => setProfile({ ...profile, display_name: e.target.value })}
-                    className="w-full rounded-xl border border-[#E9E7E2] bg-[#F8F7F4] px-3.5 py-2.5 text-sm"
+                    className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-3 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium mb-1">Ville / Zone</label>
+                  <label className="block text-xs font-semibold mb-1.5">Ville / Zone</label>
                   <input
                     type="text"
                     value={String(profile.city || "")}
                     onChange={(e) =>
                       setProfile({ ...profile, city: e.target.value, approximate_area: e.target.value })
                     }
-                    className="w-full rounded-xl border border-[#E9E7E2] bg-[#F8F7F4] px-3.5 py-2.5 text-sm"
+                    className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-3 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium mb-1">Intention relationnelle</label>
+                  <label className="block text-xs font-semibold mb-1.5">Intention relationnelle</label>
                   <select
                     value={String(intentions.primary_goal || "SERIOUS")}
                     onChange={(e) => setIntentions({ ...intentions, primary_goal: e.target.value })}
-                    className="w-full rounded-xl border border-[#E9E7E2] bg-[#F8F7F4] px-3.5 py-2.5 text-sm"
+                    className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-3 text-sm"
                   >
                     <option value="SERIOUS">Relation sérieuse</option>
                     <option value="MARRIAGE">Mariage</option>
@@ -269,11 +267,11 @@ export default function ProfilePage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium mb-1">Exclusivité</label>
+                  <label className="block text-xs font-semibold mb-1.5">Exclusivité</label>
                   <select
                     value={String(intentions.exclusivity || "EXCLUSIVE")}
                     onChange={(e) => setIntentions({ ...intentions, exclusivity: e.target.value })}
-                    className="w-full rounded-xl border border-[#E9E7E2] bg-[#F8F7F4] px-3.5 py-2.5 text-sm"
+                    className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-3 text-sm"
                   >
                     <option value="EXCLUSIVE">Monogame / Exclusive</option>
                     <option value="NON_EXCLUSIVE">Non exclusive</option>
@@ -281,11 +279,11 @@ export default function ProfilePage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium mb-1">Souhaite des enfants</label>
+                  <label className="block text-xs font-semibold mb-1.5">Souhaite des enfants</label>
                   <select
                     value={String(profile.wants_children || "UNDISCLOSED")}
                     onChange={(e) => setProfile({ ...profile, wants_children: e.target.value })}
-                    className="w-full rounded-xl border border-[#E9E7E2] bg-[#F8F7F4] px-3.5 py-2.5 text-sm"
+                    className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-3 text-sm"
                   >
                     <option value="OUI">Oui</option>
                     <option value="NON">Non</option>
@@ -296,18 +294,18 @@ export default function ProfilePage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium mb-1">Présentation claire</label>
+                <label className="block text-xs font-semibold mb-1.5">Présentation claire</label>
                 <textarea
                   rows={3}
                   value={String(profile.bio || "")}
                   onChange={(e) => setProfile({ ...profile, bio: e.target.value })}
-                  className="w-full rounded-xl border border-[#E9E7E2] bg-[#F8F7F4] p-3 text-sm"
+                  className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] p-3.5 text-sm"
                 />
               </div>
 
-              <div className="space-y-3 pt-2 border-t border-[#E9E7E2]">
+              <div className="space-y-3 pt-2 border-t border-[#E3E6EC]">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#777777]">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#666B75]">
                     Mes Prompts éditoriaux
                   </span>
                   <button
@@ -318,13 +316,13 @@ export default function ProfilePage() {
                         { promptId: promptsCatalog[0]?.id || "p_detail", answerText: "" },
                       ])
                     }
-                    className="text-xs font-semibold text-[#F16C4B] cursor-pointer"
+                    className="text-xs font-bold text-[#1B4BFF] cursor-pointer"
                   >
                     + Ajouter un prompt
                   </button>
                 </div>
                 {promptAnswers.map((pa, idx) => (
-                  <div key={idx} className="rounded-2xl bg-[#F8F7F4] p-3.5 space-y-2">
+                  <div key={idx} className="rounded-2xl bg-[#F5F6F8] p-4 space-y-2.5">
                     <select
                       value={pa.promptId}
                       onChange={(e) => {
@@ -332,7 +330,7 @@ export default function ProfilePage() {
                         copy[idx].promptId = e.target.value;
                         setPromptAnswers(copy);
                       }}
-                      className="w-full rounded-xl border border-[#E9E7E2] bg-white px-3 py-2 text-xs font-medium"
+                      className="w-full rounded-xl border border-[#E3E6EC] bg-white px-3 py-2 text-xs font-semibold"
                     >
                       {promptsCatalog
                         .filter((p) => p.is_adult_private === 0)
@@ -350,7 +348,7 @@ export default function ProfilePage() {
                         copy[idx].answerText = e.target.value;
                         setPromptAnswers(copy);
                       }}
-                      className="w-full rounded-xl border border-[#E9E7E2] bg-white p-2.5 text-sm"
+                      className="w-full rounded-xl border border-[#E3E6EC] bg-white p-3 text-sm"
                     />
                   </div>
                 ))}
@@ -361,29 +359,29 @@ export default function ProfilePage() {
           {tab === "physical" && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium mb-1">Taille (cm · facultatif)</label>
+                <label className="block text-xs font-semibold mb-1.5">Taille (cm · facultatif)</label>
                 <input
                   type="number"
                   value={physical.height_cm ? String(physical.height_cm) : ""}
                   onChange={(e) => setPhysical({ ...physical, height_cm: e.target.value })}
-                  className="w-full rounded-xl border border-[#E9E7E2] bg-[#F8F7F4] px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-3 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Poids (kg · facultatif)</label>
+                <label className="block text-xs font-semibold mb-1.5">Poids (kg · facultatif)</label>
                 <input
                   type="number"
                   value={physical.weight_kg ? String(physical.weight_kg) : ""}
                   onChange={(e) => setPhysical({ ...physical, weight_kg: e.target.value })}
-                  className="w-full rounded-xl border border-[#E9E7E2] bg-[#F8F7F4] px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-3 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Morphologie descriptive</label>
+                <label className="block text-xs font-semibold mb-1.5">Morphologie descriptive</label>
                 <select
                   value={String(physical.body_type || "UNDISCLOSED")}
                   onChange={(e) => setPhysical({ ...physical, body_type: e.target.value })}
-                  className="w-full rounded-xl border border-[#E9E7E2] bg-[#F8F7F4] px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-3 text-sm"
                 >
                   <option value="UNDISCLOSED">Je préfère ne pas communiquer</option>
                   <option value="Elancé">Élancé(e)</option>
@@ -395,11 +393,11 @@ export default function ProfilePage() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Niveau sportif</label>
+                <label className="block text-xs font-semibold mb-1.5">Niveau sportif</label>
                 <select
                   value={String(physical.sport_level || "UNDISCLOSED")}
                   onChange={(e) => setPhysical({ ...physical, sport_level: e.target.value })}
-                  className="w-full rounded-xl border border-[#E9E7E2] bg-[#F8F7F4] px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-3 text-sm"
                 >
                   <option value="UNDISCLOSED">Non communiqué</option>
                   <option value="Régulier (3-4x/sem)">Régulier (3-4x/sem)</option>
@@ -408,11 +406,11 @@ export default function ProfilePage() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Tabac</label>
+                <label className="block text-xs font-semibold mb-1.5">Tabac</label>
                 <select
                   value={String(lifestyle.tobacco || "UNDISCLOSED")}
                   onChange={(e) => setLifestyle({ ...lifestyle, tobacco: e.target.value })}
-                  className="w-full rounded-xl border border-[#E9E7E2] bg-[#F8F7F4] px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-3 text-sm"
                 >
                   <option value="UNDISCLOSED">Non communiqué</option>
                   <option value="Non-fumeur">Non-fumeur</option>
@@ -421,11 +419,11 @@ export default function ProfilePage() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">Rythme de vie</label>
+                <label className="block text-xs font-semibold mb-1.5">Rythme de vie</label>
                 <select
                   value={String(lifestyle.sleep_rhythm || "")}
                   onChange={(e) => setLifestyle({ ...lifestyle, sleep_rhythm: e.target.value })}
-                  className="w-full rounded-xl border border-[#E9E7E2] bg-[#F8F7F4] px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-3 text-sm"
                 >
                   <option value="">Non renseigné</option>
                   <option value="Couche-tôt">Couche-tôt</option>
@@ -438,30 +436,30 @@ export default function ProfilePage() {
 
           {tab === "profin" && (
             <div className="space-y-4">
-              <p className="text-xs text-[#777777]">
-                Les données financières sont strictement facultatives, toujours identifiées comme
-                déclaratives tant qu&apos;aucune vérification externe n&apos;est effectuée, et privées par défaut.
+              <p className="text-xs text-[#666B75]">
+                Les données financières sont facultatives, clairement identifiées comme déclaratives
+                et privées par défaut.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium mb-1">Profession</label>
+                  <label className="block text-xs font-semibold mb-1.5">Profession</label>
                   <input
                     type="text"
                     value={String(professional.profession || "")}
                     onChange={(e) =>
                       setProfessional({ ...professional, profession: e.target.value })
                     }
-                    className="w-full rounded-xl border border-[#E9E7E2] bg-[#F8F7F4] px-3.5 py-2.5 text-sm"
+                    className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-3 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium mb-1">Statut</label>
+                  <label className="block text-xs font-semibold mb-1.5">Statut</label>
                   <select
                     value={String(professional.employment_status || "")}
                     onChange={(e) =>
                       setProfessional({ ...professional, employment_status: e.target.value })
                     }
-                    className="w-full rounded-xl border border-[#E9E7E2] bg-[#F8F7F4] px-3.5 py-2.5 text-sm"
+                    className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-3 text-sm"
                   >
                     <option value="">Non renseigné</option>
                     <option value="Salarié">Salarié</option>
@@ -472,7 +470,7 @@ export default function ProfilePage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium mb-1">
+                  <label className="block text-xs font-semibold mb-1.5">
                     Tranche de revenus annuels (déclaratif)
                   </label>
                   <select
@@ -480,7 +478,7 @@ export default function ProfilePage() {
                     onChange={(e) =>
                       setFinancial({ ...financial, income_bracket: e.target.value })
                     }
-                    className="w-full rounded-xl border border-[#E9E7E2] bg-[#F8F7F4] px-3.5 py-2.5 text-sm"
+                    className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-3 text-sm"
                   >
                     <option value="UNDISCLOSED">Je préfère ne pas communiquer</option>
                     <option value="< 25k€">&lt; 25k€</option>
@@ -491,11 +489,11 @@ export default function ProfilePage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium mb-1">Visibilité financière</label>
+                  <label className="block text-xs font-semibold mb-1.5">Visibilité financière</label>
                   <select
                     value={String(financial.visibility || "PRIVATE")}
                     onChange={(e) => setFinancial({ ...financial, visibility: e.target.value })}
-                    className="w-full rounded-xl border border-[#E9E7E2] bg-[#F8F7F4] px-3.5 py-2.5 text-sm"
+                    className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-3 text-sm"
                   >
                     <option value="PRIVATE">Strictement privée</option>
                     <option value="MATCH_ONLY">Visible uniquement après un match</option>
@@ -508,22 +506,21 @@ export default function ProfilePage() {
 
           {tab === "intimacy" && (
             <div className="space-y-4">
-              <div className="flex items-start gap-2.5 rounded-2xl bg-[#151515] text-[#F8F7F4] p-4 text-xs">
-                <Lock className="w-4 h-4 text-[#F16C4B] shrink-0 mt-0.5" />
+              <div className="flex items-start gap-2.5 rounded-2xl bg-[#111111] text-white p-4 text-xs">
+                <Lock className="w-4 h-4 text-[#60A5FA] shrink-0 mt-0.5" />
                 <div>
                   <strong>Module Intimité chiffré (AES-256-GCM) et privé par défaut.</strong>{" "}
-                  Aucune préférence intime n&apos;est visible publiquement ni interprétée comme un
-                  consentement automatique.
+                  Aucune préférence intime n&apos;est publique ni interprétée comme un consentement.
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium mb-1">Portée de partage</label>
+                  <label className="block text-xs font-semibold mb-1.5">Portée de partage</label>
                   <select
                     value={intimacy.shareScope}
                     onChange={(e) => setIntimacy({ ...intimacy, shareScope: e.target.value })}
-                    className="w-full rounded-xl border border-[#E9E7E2] bg-[#F8F7F4] px-3.5 py-2.5 text-sm"
+                    className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-3 text-sm"
                   >
                     <option value="PRIVATE">Strictement privée (recommandé)</option>
                     <option value="MATCH_EXPLICIT">Après match et accord explicite</option>
@@ -531,7 +528,9 @@ export default function ProfilePage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium mb-1">Importance dans le couple</label>
+                  <label className="block text-xs font-semibold mb-1.5">
+                    Importance dans le couple
+                  </label>
                   <input
                     type="text"
                     value={intimacy.values.sexualityImportance || ""}
@@ -542,13 +541,13 @@ export default function ProfilePage() {
                       })
                     }
                     placeholder="Ex. Essentielle, Équilibrée..."
-                    className="w-full rounded-xl border border-[#E9E7E2] bg-[#F8F7F4] px-3.5 py-2.5 text-sm"
+                    className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-3 text-sm"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-medium mb-1">
+                <label className="block text-xs font-semibold mb-1.5">
                   Limites personnelles & besoin de communication
                 </label>
                 <textarea
@@ -560,7 +559,7 @@ export default function ProfilePage() {
                       values: { ...intimacy.values, boundaries: e.target.value },
                     })
                   }
-                  className="w-full rounded-xl border border-[#E9E7E2] bg-[#F8F7F4] p-3 text-sm"
+                  className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] p-3.5 text-sm"
                 />
               </div>
 
@@ -571,7 +570,7 @@ export default function ProfilePage() {
                   onChange={(e) =>
                     setIntimacy({ ...intimacy, consentAcknowledged: e.target.checked })
                   }
-                  className="accent-[#F16C4B]"
+                  className="accent-[#1B4BFF]"
                 />
                 <span>
                   Je consens explicitement au traitement protégé de ces préférences (RGPD Art. 9).
@@ -584,27 +583,27 @@ export default function ProfilePage() {
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-medium mb-1">Âge min</label>
+                  <label className="block text-xs font-semibold mb-1.5">Âge min</label>
                   <input
                     type="number"
                     min={18}
                     value={Number(search.min_age || 18)}
                     onChange={(e) => setSearch({ ...search, min_age: Number(e.target.value) })}
-                    className="w-full rounded-xl border border-[#E9E7E2] bg-[#F8F7F4] px-3 py-2 text-sm"
+                    className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-2.5 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium mb-1">Âge max</label>
+                  <label className="block text-xs font-semibold mb-1.5">Âge max</label>
                   <input
                     type="number"
                     max={99}
                     value={Number(search.max_age || 45)}
                     onChange={(e) => setSearch({ ...search, max_age: Number(e.target.value) })}
-                    className="w-full rounded-xl border border-[#E9E7E2] bg-[#F8F7F4] px-3 py-2 text-sm"
+                    className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-2.5 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium mb-1">Distance max (km)</label>
+                  <label className="block text-xs font-semibold mb-1.5">Distance max (km)</label>
                   <input
                     type="number"
                     min={5}
@@ -612,11 +611,11 @@ export default function ProfilePage() {
                     onChange={(e) =>
                       setSearch({ ...search, max_distance_km: Number(e.target.value) })
                     }
-                    className="w-full rounded-xl border border-[#E9E7E2] bg-[#F8F7F4] px-3 py-2 text-sm"
+                    className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-2.5 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium mb-1">Taille min (cm)</label>
+                  <label className="block text-xs font-semibold mb-1.5">Taille min (cm)</label>
                   <input
                     type="number"
                     value={search.min_height_cm ? String(search.min_height_cm) : ""}
@@ -626,17 +625,17 @@ export default function ProfilePage() {
                         min_height_cm: e.target.value ? Number(e.target.value) : null,
                       })
                     }
-                    className="w-full rounded-xl border border-[#E9E7E2] bg-[#F8F7F4] px-3 py-2 text-sm"
+                    className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-2.5 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium mb-1">Projet familial recherché</label>
+                  <label className="block text-xs font-semibold mb-1.5">Projet familial</label>
                   <select
                     value={String(search.desired_wants_children || "Peu importe")}
                     onChange={(e) =>
                       setSearch({ ...search, desired_wants_children: e.target.value })
                     }
-                    className="w-full rounded-xl border border-[#E9E7E2] bg-[#F8F7F4] px-3 py-2 text-sm"
+                    className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-2.5 text-sm"
                   >
                     <option value="Peu importe">Peu importe</option>
                     <option value="OUI">Souhaite des enfants</option>
@@ -644,11 +643,11 @@ export default function ProfilePage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium mb-1">Tabac recherché</label>
+                  <label className="block text-xs font-semibold mb-1.5">Tabac recherché</label>
                   <select
                     value={String(search.desired_tobacco || "Peu importe")}
                     onChange={(e) => setSearch({ ...search, desired_tobacco: e.target.value })}
-                    className="w-full rounded-xl border border-[#E9E7E2] bg-[#F8F7F4] px-3 py-2 text-sm"
+                    className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-4 py-2.5 text-sm"
                   >
                     <option value="Peu importe">Peu importe</option>
                     <option value="Non-fumeur">Non-fumeur</option>
@@ -657,8 +656,8 @@ export default function ProfilePage() {
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[#E9E7E2] space-y-2.5">
-                <div className="text-xs font-bold uppercase tracking-wider text-[#777777]">
+              <div className="pt-3 border-t border-[#E3E6EC] space-y-2.5">
+                <div className="text-xs font-bold uppercase tracking-wider text-[#666B75]">
                   Importance & Dealbreakers (critères éliminatoires mutuels)
                 </div>
                 {[
@@ -670,13 +669,13 @@ export default function ProfilePage() {
                 ].map((r) => (
                   <div
                     key={r.key}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F8F7F4] px-3.5 py-2.5"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#F5F6F8] px-4 py-3"
                   >
-                    <span className="text-xs font-semibold">{r.label}</span>
+                    <span className="text-xs font-bold">{r.label}</span>
                     <select
                       value={getRuleImportance(r.key)}
                       onChange={(e) => updateRuleImportance(r.key, r.dim, e.target.value)}
-                      className="rounded-lg border border-[#E9E7E2] bg-white px-2.5 py-1 text-xs"
+                      className="rounded-xl border border-[#E3E6EC] bg-white px-3 py-1.5 text-xs font-semibold"
                     >
                       <option value="NONE">Sans préférence</option>
                       <option value="WISHED">Souhaité</option>
@@ -695,7 +694,7 @@ export default function ProfilePage() {
               type="button"
               disabled={saving}
               onClick={tab === "criteria" ? saveCriteria : saveProfileModules}
-              className="px-6 py-3 rounded-full bg-[#F16C4B] text-white text-sm font-semibold hover:bg-[#DC5838] cursor-pointer"
+              className="px-7 py-3.5 rounded-full bg-[#1B4BFF] text-white text-sm font-semibold hover:bg-[#103BE0] cursor-pointer"
             >
               {saving
                 ? "Enregistrement..."

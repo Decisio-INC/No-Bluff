@@ -37,12 +37,10 @@ export default function DiscoverPage() {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [matchBanner, setMatchBanner] = useState<{ name: string; score: number } | null>(null);
 
-  // Filtres
   const [showFilters, setShowFilters] = useState(false);
   const [maxDistance, setMaxDistance] = useState(50);
   const [minScore, setMinScore] = useState(0);
 
-  // Modal Like ciblé
   const [likeModal, setLikeModal] = useState<{
     profile: PublicProfileCard;
     targetType: "PROFILE" | "PROMPT" | "ATTRIBUTE";
@@ -51,7 +49,6 @@ export default function DiscoverPage() {
   } | null>(null);
   const [likeComment, setLikeComment] = useState("");
 
-  // Modal Signalement
   const [reportTarget, setReportTarget] = useState<PublicProfileCard | null>(null);
   const [reportReason, setReportReason] = useState("Faux profil");
   const [reportDetails, setReportDetails] = useState("");
@@ -144,7 +141,7 @@ export default function DiscoverPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "BLOCK", targetUserId: userId }),
     });
-    setFeedback(`${name} a été bloqué(e) et ne réapparaîtra plus.`);
+    setFeedback(`${name} a été bloqué(e).`);
     await loadDiscover();
   }
 
@@ -163,18 +160,18 @@ export default function DiscoverPage() {
     });
     setReportTarget(null);
     setReportDetails("");
-    setFeedback("Signalement enregistré pour modération.");
+    setFeedback("Signalement transmis à la modération.");
   }
 
   return (
     <AppShell>
       <div className="space-y-6">
-        {/* Top bar controls */}
+        {/* Header bar */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="font-display text-2xl font-bold">Découvrir</h1>
-            <p className="text-xs text-[#777777]">
-              Profils filtrés selon vos critères réciproques et vos dealbreakers.
+            <h1 className="font-display text-2xl font-extrabold">Découvrir</h1>
+            <p className="text-xs text-[#666B75]">
+              Classés selon votre compatibilité réciproque A ↔ B et vos dealbreakers.
             </p>
           </div>
 
@@ -183,16 +180,16 @@ export default function DiscoverPage() {
               <button
                 type="button"
                 onClick={handleUndo}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#E9E7E2] bg-white text-xs font-medium hover:border-[#151515] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F5F6F8] hover:bg-[#ECEEF2] text-xs font-semibold cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>Annuler le dernier passage</span>
+                <span>Annuler</span>
               </button>
             )}
             <button
               type="button"
               onClick={() => setShowFilters(!showFilters)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#151515] text-white text-xs font-medium cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#111111] text-white text-xs font-semibold cursor-pointer"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>Filtres</span>
@@ -201,9 +198,9 @@ export default function DiscoverPage() {
         </div>
 
         {showFilters && (
-          <div className="rounded-2xl bg-white border border-[#E9E7E2] p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="rounded-[24px] bg-[#F5F6F8] p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium mb-1">
+              <label className="block text-xs font-semibold mb-1.5 tabular-nums">
                 Distance max ({maxDistance} km)
               </label>
               <input
@@ -212,12 +209,12 @@ export default function DiscoverPage() {
                 max={150}
                 value={maxDistance}
                 onChange={(e) => setMaxDistance(Number(e.target.value))}
-                className="w-full accent-[#F16C4B]"
+                className="w-full accent-[#1B4BFF]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium mb-1">
-                Compatibilité min ({minScore} %) {!isPaid && "· Réservé Premium/Gold"}
+              <label className="block text-xs font-semibold mb-1.5 tabular-nums">
+                Compatibilité min ({minScore}%) {!isPaid && "· Premium/Gold"}
               </label>
               <input
                 type="range"
@@ -227,42 +224,42 @@ export default function DiscoverPage() {
                 disabled={!isPaid}
                 value={minScore}
                 onChange={(e) => setMinScore(Number(e.target.value))}
-                className="w-full accent-[#F16C4B]"
+                className="w-full accent-[#1B4BFF]"
               />
             </div>
           </div>
         )}
 
         {feedback && (
-          <div className="rounded-xl bg-white border border-[#E9E7E2] px-4 py-2.5 text-xs font-medium text-[#151515]">
+          <div className="rounded-2xl bg-[#EEF2FF] text-[#1B4BFF] px-4 py-3 text-xs font-semibold">
             {feedback}
           </div>
         )}
 
         {matchBanner && (
-          <div className="rounded-2xl bg-[#151515] text-white p-5 flex flex-wrap items-center justify-between gap-4 border border-[#F16C4B]">
+          <div className="rounded-[28px] bg-[#111111] text-white p-6 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <div className="text-xs uppercase tracking-widest text-[#F16C4B] font-semibold">
-                Match réciproque · {matchBanner.score} %
+              <div className="text-xs uppercase tracking-widest text-[#34D399] font-bold">
+                Match réciproque · {matchBanner.score}%
               </div>
-              <div className="font-display text-xl font-bold mt-0.5">
+              <div className="font-display text-xl font-extrabold mt-0.5">
                 C&apos;est réciproque avec {matchBanner.name}. À vous de jouer.
               </div>
             </div>
             <Link
               href="/app/messages"
-              className="px-5 py-2.5 rounded-full bg-[#F16C4B] text-white text-xs font-semibold"
+              className="px-6 py-3 rounded-full bg-[#1B4BFF] text-white text-xs font-bold hover:bg-[#103BE0]"
             >
               Démarrer la conversation
             </Link>
           </div>
         )}
 
-        {/* Compatibilités remarquables (Standouts) */}
+        {/* Compatibilités remarquables */}
         {standouts.length > 0 && (
           <section className="space-y-2.5">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#777777]">
-              <Sparkles className="w-3.5 h-3.5 text-[#F16C4B]" />
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#666B75]">
+              <Sparkles className="w-3.5 h-3.5 text-[#1B4BFF]" />
               <span>Compatibilités remarquables</span>
             </div>
             <div className="flex gap-3 overflow-x-auto pb-1">
@@ -278,16 +275,18 @@ export default function DiscoverPage() {
                       isSuperLike: true,
                     })
                   }
-                  className="shrink-0 w-56 text-left rounded-2xl bg-white border border-[#E9E7E2] p-3 hover:border-[#F16C4B] transition-colors cursor-pointer"
+                  className="shrink-0 w-60 text-left rounded-2xl bg-[#F5F6F8] hover:bg-[#EEF2FF] p-3.5 transition-colors cursor-pointer"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-display font-bold text-sm">{s.displayName}, {s.age}</span>
-                    <span className="text-xs font-bold text-[#1F7A53] tabular-nums">
-                      {s.compatibility?.mutualScore} %
+                    <span className="font-display font-bold text-sm text-[#111111]">
+                      {s.displayName}, {s.age}
+                    </span>
+                    <span className="text-xs font-extrabold text-[#0E9F6E] tabular-nums">
+                      {s.compatibility?.mutualScore}%
                     </span>
                   </div>
-                  <div className="text-[11px] text-[#777777] mt-0.5">
-                    {s.city} · Complétude {s.completenessScore} %
+                  <div className="text-[11px] text-[#666B75] mt-1">
+                    {s.city} · Complétude {s.completenessScore}%
                   </div>
                 </button>
               ))}
@@ -295,31 +294,33 @@ export default function DiscoverPage() {
           </section>
         )}
 
-        {/* Main Profile Card (Editorial Hinge-inspired, non-swipe) */}
+        {/* Main Profile View */}
         {loading ? (
-          <div className="rounded-3xl bg-white border border-[#E9E7E2] p-10 text-center text-sm text-[#777777]">
+          <div className="rounded-[28px] bg-[#F5F6F8] p-12 text-center text-sm text-[#666B75]">
             Calcul des compatibilités réciproques...
           </div>
         ) : !current ? (
-          <div className="rounded-3xl bg-white border border-[#E9E7E2] p-10 text-center space-y-3">
-            <h2 className="font-display text-xl font-bold">Aucun nouveau profil dans ces critères</h2>
-            <p className="text-xs text-[#777777] max-w-md mx-auto">
-              Tous les profils compatibles ont déjà été vus, ou vos dealbreakers actuels filtrent
-              l&apos;ensemble des profils disponibles.
+          <div className="rounded-[28px] bg-[#F5F6F8] p-12 text-center space-y-4">
+            <h2 className="font-display text-xl font-extrabold">
+              Aucun nouveau profil dans ces critères
+            </h2>
+            <p className="text-xs text-[#666B75] max-w-md mx-auto">
+              Tous les profils compatibles ont été consultés, ou vos dealbreakers actuels filtrent
+              les profils restants.
             </p>
-            <div className="flex justify-center gap-2 pt-2">
+            <div className="flex justify-center gap-2 pt-1">
               {canUndo && (
                 <button
                   type="button"
                   onClick={handleUndo}
-                  className="px-4 py-2 rounded-full bg-[#151515] text-white text-xs font-semibold cursor-pointer"
+                  className="px-5 py-2.5 rounded-full bg-[#111111] text-white text-xs font-semibold cursor-pointer"
                 >
                   Annuler le dernier passage
                 </button>
               )}
               <Link
                 href="/app/profile"
-                className="px-4 py-2 rounded-full border border-[#E9E7E2] text-xs font-semibold"
+                className="px-5 py-2.5 rounded-full bg-white border border-[#E3E6EC] text-xs font-semibold"
               >
                 Ajuster mes critères
               </Link>
@@ -327,9 +328,9 @@ export default function DiscoverPage() {
           </div>
         ) : (
           <article className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Left column: Photo + identity + quick actions */}
-            <div className="lg:col-span-5 rounded-3xl bg-white border border-[#E9E7E2] overflow-hidden">
-              <div className="relative aspect-[4/5] bg-[#151515]">
+            {/* Hero Profile Card */}
+            <div className="lg:col-span-5 rounded-[32px] bg-[#F5F6F8] overflow-hidden border border-[#E3E6EC]">
+              <div className="relative aspect-[4/5] bg-[#111111]">
                 {current.media[0] && (
                   <img
                     src={current.media[0].url}
@@ -337,47 +338,54 @@ export default function DiscoverPage() {
                     className="w-full h-full object-cover"
                   />
                 )}
-                <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                  {current.verifications.selfie === "VERIFIED" && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#151515]/85 text-white text-[11px] font-medium">
-                      <ShieldCheck className="w-3.5 h-3.5 text-[#F16C4B]" />
+
+                {/* Top Trust Badges */}
+                <div className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
+                  {current.verifications.selfie === "VERIFIED" ? (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 text-[#111111] text-[11px] font-bold shadow-sm">
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#0E9F6E]" />
                       Selfie vérifié
                     </span>
+                  ) : (
+                    <span />
                   )}
-                  <span className="px-2.5 py-1 rounded-full bg-white/90 text-[#151515] text-[11px] font-medium tabular-nums">
-                    Profil complet à {current.completenessScore} %
+                  <span className="px-3 py-1.5 rounded-full bg-[#111111]/80 text-white text-[11px] font-semibold tabular-nums backdrop-blur">
+                    Profil {current.completenessScore}%
                   </span>
+                </div>
+
+                {/* Bottom Overlay Info (Bumble/Hinge clarity) */}
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-6 pt-16 text-white">
+                  <div className="flex items-end justify-between gap-2">
+                    <div>
+                      <h2 className="font-display text-3xl font-extrabold tracking-tight">
+                        {current.displayName}, {current.age}
+                      </h2>
+                      <div className="flex items-center gap-1.5 text-xs text-white/80 mt-1">
+                        <MapPin className="w-3.5 h-3.5" />
+                        <span>
+                          {current.approximateArea} · {current.distanceKm} km
+                        </span>
+                      </div>
+                    </div>
+                    <span className="shrink-0 text-[11px] font-bold px-3 py-1 rounded-full bg-[#1B4BFF] text-white">
+                      {GOAL_LABELS[current.relationshipGoal || ""] || "Intention"}
+                    </span>
+                  </div>
                 </div>
               </div>
 
-              <div className="p-5 space-y-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h2 className="font-display text-2xl font-bold">
-                      {current.displayName}, {current.age}
-                    </h2>
-                    <div className="flex items-center gap-1.5 text-xs text-[#777777] mt-1">
-                      <MapPin className="w-3.5 h-3.5" />
-                      <span>
-                        {current.approximateArea} · {current.distanceKm} km
-                      </span>
-                    </div>
-                  </div>
-                  <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#F8F7F4] border border-[#E9E7E2]">
-                    {GOAL_LABELS[current.relationshipGoal || ""] || "Intention précisée"}
-                  </span>
-                </div>
-
+              <div className="p-5 bg-white space-y-4">
                 {current.bio && (
-                  <p className="text-sm text-[#292929] leading-relaxed">{current.bio}</p>
+                  <p className="text-sm text-[#2E3138] leading-relaxed">{current.bio}</p>
                 )}
 
-                {/* Action buttons */}
-                <div className="grid grid-cols-3 gap-2 pt-2">
+                {/* Tactile Action Dock */}
+                <div className="grid grid-cols-3 gap-2.5">
                   <button
                     type="button"
                     onClick={() => handlePass(current.userId)}
-                    className="flex items-center justify-center gap-1.5 py-3 rounded-full border border-[#E9E7E2] hover:border-[#151515] text-xs font-semibold cursor-pointer"
+                    className="flex items-center justify-center gap-1.5 py-3.5 rounded-full bg-[#F5F6F8] hover:bg-[#ECEEF2] text-[#111111] text-xs font-bold cursor-pointer transition-colors"
                   >
                     <X className="w-4 h-4" />
                     <span>Passer</span>
@@ -392,9 +400,9 @@ export default function DiscoverPage() {
                         isSuperLike: false,
                       })
                     }
-                    className="flex items-center justify-center gap-1.5 py-3 rounded-full bg-[#151515] text-white hover:bg-[#292929] text-xs font-semibold cursor-pointer"
+                    className="flex items-center justify-center gap-1.5 py-3.5 rounded-full bg-[#111111] text-white hover:bg-[#2E3138] text-xs font-bold cursor-pointer transition-colors"
                   >
-                    <Heart className="w-4 h-4 text-[#F16C4B]" />
+                    <Heart className="w-4 h-4 text-[#60A5FA]" />
                     <span>Liker</span>
                   </button>
                   <button
@@ -407,18 +415,18 @@ export default function DiscoverPage() {
                         isSuperLike: true,
                       })
                     }
-                    className="flex items-center justify-center gap-1.5 py-3 rounded-full bg-[#F16C4B] text-white hover:bg-[#DC5838] text-xs font-semibold cursor-pointer"
+                    className="flex items-center justify-center gap-1.5 py-3.5 rounded-full bg-[#1B4BFF] text-white hover:bg-[#103BE0] text-xs font-bold cursor-pointer transition-colors"
                   >
                     <Star className="w-4 h-4" />
                     <span>Coup de cœur</span>
                   </button>
                 </div>
 
-                <div className="flex items-center justify-between pt-2 border-t border-[#E9E7E2] text-[11px] text-[#777777]">
+                <div className="flex items-center justify-between pt-2 border-t border-[#E3E6EC] text-[11px] font-medium text-[#666B75]">
                   <button
                     type="button"
                     onClick={() => setReportTarget(current)}
-                    className="inline-flex items-center gap-1 hover:text-[#C93B2B] cursor-pointer"
+                    className="inline-flex items-center gap-1 hover:text-[#DC2626] cursor-pointer"
                   >
                     <Flag className="w-3.5 h-3.5" />
                     <span>Signaler</span>
@@ -426,7 +434,7 @@ export default function DiscoverPage() {
                   <button
                     type="button"
                     onClick={() => handleBlock(current.userId, current.displayName)}
-                    className="inline-flex items-center gap-1 hover:text-[#C93B2B] cursor-pointer"
+                    className="inline-flex items-center gap-1 hover:text-[#DC2626] cursor-pointer"
                   >
                     <Ban className="w-3.5 h-3.5" />
                     <span>Bloquer</span>
@@ -435,68 +443,77 @@ export default function DiscoverPage() {
               </div>
             </div>
 
-            {/* Right column: Compatibility breakdown + Structured attributes + Prompts */}
+            {/* Right Column: Compatibility + Specs + Prompts */}
             <div className="lg:col-span-7 space-y-5">
               {current.compatibility && (
                 <CompatibilityCard compatibility={current.compatibility} />
               )}
 
-              {/* Structured transparency grid */}
-              <div className="rounded-2xl bg-white border border-[#E9E7E2] p-5 space-y-4">
-                <h3 className="font-display text-sm font-bold uppercase tracking-wider text-[#777777]">
-                  Repères structurés (carte sur table)
+              {/* Structured Specs */}
+              <div className="rounded-[28px] bg-white border border-[#E3E6EC] p-6 space-y-4">
+                <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#666B75]">
+                  Repères factuels · Carte sur table
                 </h3>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                <div className="flex flex-wrap gap-2">
                   {current.profession && (
-                    <div className="rounded-xl bg-[#F8F7F4] p-3">
-                      <div className="text-[#777777]">Profession</div>
-                      <div className="font-semibold mt-0.5">{current.profession}</div>
-                      <div className="text-[10px] text-[#777777] mt-0.5">
-                        {current.verifications.professional === "VERIFIED" ? "Vérifié" : "Déclaré"}
-                      </div>
-                    </div>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F6F8] px-3.5 py-2 text-xs font-semibold text-[#111111]">
+                      {current.profession}
+                      <span className="text-[10px] text-[#666B75]">
+                        ({current.verifications.professional === "VERIFIED" ? "Vérifié" : "Déclaré"})
+                      </span>
+                    </span>
                   )}
                   {current.wantsChildren && (
-                    <div className="rounded-xl bg-[#F8F7F4] p-3">
-                      <div className="text-[#777777]">Souhaite des enfants</div>
-                      <div className="font-semibold mt-0.5">{current.wantsChildren}</div>
-                    </div>
+                    <span className="rounded-full bg-[#F5F6F8] px-3.5 py-2 text-xs font-semibold text-[#111111]">
+                      Enfants souhaités : {current.wantsChildren}
+                    </span>
                   )}
                   {current.physicalHighlights.map((h) => (
-                    <div key={h.key} className="rounded-xl bg-[#F8F7F4] p-3">
-                      <div className="text-[#777777]">{h.label}</div>
-                      <div className="font-semibold mt-0.5 tabular-nums">
-                        {h.value} {h.unit || ""}
-                      </div>
-                    </div>
+                    <span
+                      key={h.key}
+                      className="rounded-full bg-[#F5F6F8] px-3.5 py-2 text-xs font-semibold text-[#111111] tabular-nums"
+                    >
+                      {h.label} : {h.value} {h.unit || ""}
+                    </span>
                   ))}
                   {current.lifestyleHighlights.map((h) => (
-                    <div key={h.key} className="rounded-xl bg-[#F8F7F4] p-3">
-                      <div className="text-[#777777]">{h.label}</div>
-                      <div className="font-semibold mt-0.5">{h.value}</div>
-                    </div>
+                    <span
+                      key={h.key}
+                      className="rounded-full bg-[#F5F6F8] px-3.5 py-2 text-xs font-semibold text-[#111111]"
+                    >
+                      {h.label} : {h.value}
+                    </span>
                   ))}
                   {current.financialSummary && (
-                    <div className="rounded-xl bg-[#F8F7F4] p-3">
-                      <div className="text-[#777777]">Revenus déclarés</div>
-                      <div className="font-semibold mt-0.5">{current.financialSummary.label}</div>
-                    </div>
+                    <span className="rounded-full bg-[#EEF2FF] text-[#1B4BFF] px-3.5 py-2 text-xs font-semibold">
+                      Revenus : {current.financialSummary.label}
+                    </span>
                   )}
                 </div>
               </div>
 
-              {/* Editorial Prompts with targeted likes */}
+              {/* Editorial Prompts with thumb-friendly reaction */}
               <div className="space-y-3">
                 {current.prompts.map((p) => (
                   <div
                     key={p.id}
-                    className="rounded-2xl bg-white border border-[#E9E7E2] p-5 space-y-2.5"
+                    className="rounded-[28px] bg-white border border-[#E3E6EC] p-6 space-y-3"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#F16C4B]">
-                        {p.theme}
-                      </span>
+                    <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#1B4BFF]">
+                      {p.theme}
+                    </div>
+                    <div className="text-xs font-medium text-[#666B75]">{p.question}</div>
+                    <p className="font-display text-lg font-bold text-[#111111] leading-snug">
+                      {p.answerText}
+                    </p>
+                    {p.endorsedBy && (
+                      <div className="rounded-2xl bg-[#F5F6F8] p-3 text-xs text-[#2E3138]">
+                        <strong className="text-[#111111]">Avis d&apos;un proche : </strong>
+                        {p.endorsedBy}
+                      </div>
+                    )}
+                    <div className="flex justify-end pt-1">
                       <button
                         type="button"
                         onClick={() =>
@@ -507,22 +524,12 @@ export default function DiscoverPage() {
                             isSuperLike: false,
                           })
                         }
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F8F7F4] hover:bg-[#F16C4B] hover:text-white text-xs font-medium transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F5F6F8] hover:bg-[#1B4BFF] hover:text-white text-xs font-semibold transition-colors cursor-pointer"
                       >
                         <Heart className="w-3.5 h-3.5" />
-                        <span>Réagir à cette réponse</span>
+                        <span>Réagir à ce prompt</span>
                       </button>
                     </div>
-                    <div className="text-xs font-medium text-[#777777]">{p.question}</div>
-                    <p className="text-sm font-medium text-[#151515] leading-relaxed">
-                      {p.answerText}
-                    </p>
-                    {p.endorsedBy && (
-                      <div className="rounded-xl bg-[#F8F7F4] border border-[#D9C6AC] p-2.5 text-xs text-[#292929]">
-                        <span className="font-semibold">Avis d&apos;un proche : </span>
-                        {p.endorsedBy}
-                      </div>
-                    )}
                   </div>
                 ))}
               </div>
@@ -532,41 +539,41 @@ export default function DiscoverPage() {
 
         {/* Modal Like Ciblé */}
         {likeModal && (
-          <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
             <form
               onSubmit={sendLike}
-              className="w-full max-w-md rounded-3xl bg-white p-6 space-y-4 border border-[#E9E7E2]"
+              className="w-full max-w-md rounded-[28px] bg-white p-6 space-y-4 border border-[#E3E6EC]"
             >
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-lg font-bold">
+                <h3 className="font-display text-lg font-extrabold">
                   {likeModal.isSuperLike ? "Envoyer un Coup de cœur" : "Réagir avec un message"}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setLikeModal(null)}
-                  className="p-1 text-[#777777] cursor-pointer"
+                  className="p-1 text-[#666B75] cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
-              <div className="text-xs text-[#777777] bg-[#F8F7F4] p-3 rounded-xl">
-                Cible : <strong className="text-[#151515]">{likeModal.targetLabel}</strong>
+              <div className="text-xs text-[#666B75] bg-[#F5F6F8] p-3.5 rounded-2xl">
+                Cible : <strong className="text-[#111111]">{likeModal.targetLabel}</strong>
               </div>
               <div>
-                <label className="block text-xs font-medium mb-1">
+                <label className="block text-xs font-semibold mb-1.5">
                   Commentaire contextualisé (modéré automatiquement)
                 </label>
                 <textarea
                   rows={3}
                   value={likeComment}
                   onChange={(e) => setLikeComment(e.target.value)}
-                  placeholder="Explique ce qui t'a interpellé sur ce profil ou cette réponse..."
-                  className="w-full rounded-xl border border-[#E9E7E2] bg-[#F8F7F4] p-3 text-sm"
+                  placeholder="Explique ce qui t'a interpellé..."
+                  className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] p-3.5 text-sm outline-none focus:border-[#1B4BFF] focus:bg-white"
                 />
               </div>
               <button
                 type="submit"
-                className="w-full rounded-full bg-[#F16C4B] text-white py-3 text-sm font-semibold cursor-pointer"
+                className="w-full rounded-full bg-[#1B4BFF] text-white py-3.5 text-sm font-semibold hover:bg-[#103BE0] cursor-pointer"
               >
                 Envoyer
               </button>
@@ -576,17 +583,19 @@ export default function DiscoverPage() {
 
         {/* Modal Signalement */}
         {reportTarget && (
-          <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
             <form
               onSubmit={submitReport}
-              className="w-full max-w-md rounded-3xl bg-white p-6 space-y-4 border border-[#E9E7E2]"
+              className="w-full max-w-md rounded-[28px] bg-white p-6 space-y-4 border border-[#E3E6EC]"
             >
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-lg font-bold">Signaler {reportTarget.displayName}</h3>
+                <h3 className="font-display text-lg font-extrabold">
+                  Signaler {reportTarget.displayName}
+                </h3>
                 <button
                   type="button"
                   onClick={() => setReportTarget(null)}
-                  className="p-1 text-[#777777] cursor-pointer"
+                  className="p-1 text-[#666B75] cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -594,7 +603,7 @@ export default function DiscoverPage() {
               <select
                 value={reportReason}
                 onChange={(e) => setReportReason(e.target.value)}
-                className="w-full rounded-xl border border-[#E9E7E2] bg-[#F8F7F4] px-3 py-2.5 text-sm"
+                className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] px-3.5 py-3 text-sm"
               >
                 <option value="Faux profil">Faux profil</option>
                 <option value="Usurpation d'identité">Usurpation d&apos;identité</option>
@@ -609,12 +618,12 @@ export default function DiscoverPage() {
                 rows={3}
                 value={reportDetails}
                 onChange={(e) => setReportDetails(e.target.value)}
-                placeholder="Précisions pour l'équipe de modération..."
-                className="w-full rounded-xl border border-[#E9E7E2] bg-[#F8F7F4] p-3 text-sm"
+                placeholder="Précisions pour la modération..."
+                className="w-full rounded-2xl border border-[#E3E6EC] bg-[#F5F6F8] p-3.5 text-sm"
               />
               <button
                 type="submit"
-                className="w-full rounded-full bg-[#C93B2B] text-white py-3 text-sm font-semibold cursor-pointer"
+                className="w-full rounded-full bg-[#DC2626] text-white py-3.5 text-sm font-semibold cursor-pointer"
               >
                 Transmettre le signalement
               </button>

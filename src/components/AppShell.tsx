@@ -79,9 +79,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F8F7F4] text-[#151515] pb-24 md:pb-10">
+    <div className="min-h-screen bg-[#FFFFFF] text-[#111111] pb-24 md:pb-12">
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 bg-[#F8F7F4]/95 backdrop-blur border-b border-[#E9E7E2]">
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#E3E6EC]">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-6">
             <Link href="/app">
@@ -96,16 +96,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-medium transition-colors ${
+                    className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-colors ${
                       active
-                        ? "bg-[#151515] text-[#F8F7F4]"
-                        : "text-[#292929] hover:bg-[#E9E7E2]/60"
+                        ? "bg-[#111111] text-white"
+                        : "text-[#2E3138] hover:bg-[#F5F6F8]"
                     }`}
                   >
                     <Icon className="w-4 h-4" />
                     <span>{item.label}</span>
                     {item.badge ? (
-                      <span className="px-1.5 py-0.5 text-[11px] rounded-full bg-[#F16C4B] text-white tabular-nums">
+                      <span className="px-1.5 py-0.5 text-[11px] rounded-full bg-[#1B4BFF] text-white tabular-nums">
                         {item.badge}
                       </span>
                     ) : null}
@@ -114,10 +114,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               })}
               <Link
                 href="/app/settings"
-                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-medium transition-colors ${
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-colors ${
                   pathname === "/app/settings"
-                    ? "bg-[#151515] text-[#F8F7F4]"
-                    : "text-[#292929] hover:bg-[#E9E7E2]/60"
+                    ? "bg-[#111111] text-white"
+                    : "text-[#2E3138] hover:bg-[#F5F6F8]"
                 }`}
               >
                 <SlidersHorizontal className="w-4 h-4" />
@@ -126,10 +126,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {me && me.adminRole !== "NONE" && (
                 <Link
                   href="/app/admin"
-                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-medium transition-colors ${
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-colors ${
                     pathname === "/app/admin"
-                      ? "bg-[#F16C4B] text-white"
-                      : "text-[#F16C4B] hover:bg-[#F16C4B]/10"
+                      ? "bg-[#1B4BFF] text-white"
+                      : "text-[#1B4BFF] hover:bg-[#EEF2FF]"
                   }`}
                 >
                   <Shield className="w-4 h-4" />
@@ -141,8 +141,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <div className="flex items-center gap-2 relative">
             {me && (
-              <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-white border border-[#E9E7E2] text-[#292929]">
-                <span className="w-2 h-2 rounded-full bg-[#F16C4B]" />
+              <span className="hidden sm:inline-flex items-center gap-2 text-xs font-semibold px-3.5 py-1.5 rounded-full bg-[#F5F6F8] text-[#111111]">
+                <span className="w-2 h-2 rounded-full bg-[#1B4BFF]" />
                 {me.displayName} · {me.subscription.plan}
               </span>
             )}
@@ -151,11 +151,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={toggleNotifs}
               aria-label="Notifications"
-              className="relative p-2 rounded-full border border-[#E9E7E2] bg-white hover:bg-[#E9E7E2]/50 transition-colors cursor-pointer"
+              className="relative p-2.5 rounded-full bg-[#F5F6F8] hover:bg-[#ECEEF2] transition-colors cursor-pointer"
             >
-              <Bell className="w-4 h-4 text-[#151515]" />
+              <Bell className="w-4 h-4 text-[#111111]" />
               {me && me.unreadNotifs > 0 && (
-                <span className="absolute -top-1 -right-1 h-4 min-w-4 px-1 rounded-full bg-[#F16C4B] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
+                <span className="absolute -top-0.5 -right-0.5 h-4 min-w-4 px-1 rounded-full bg-[#1B4BFF] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
                   {me.unreadNotifs}
                 </span>
               )}
@@ -163,28 +163,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             <Link
               href="/app/settings"
-              className="md:hidden p-2 rounded-full border border-[#E9E7E2] bg-white"
+              className="md:hidden p-2.5 rounded-full bg-[#F5F6F8]"
               aria-label="Paramètres et sécurité"
             >
-              <SlidersHorizontal className="w-4 h-4 text-[#151515]" />
+              <SlidersHorizontal className="w-4 h-4 text-[#111111]" />
             </Link>
 
             <button
               type="button"
               onClick={logout}
               aria-label="Se déconnecter"
-              className="p-2 rounded-full border border-[#E9E7E2] bg-white hover:bg-[#FCECEB] hover:text-[#C93B2B] transition-colors cursor-pointer"
+              className="p-2.5 rounded-full bg-[#F5F6F8] hover:bg-[#FEF2F2] hover:text-[#DC2626] transition-colors cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
             </button>
 
             {showNotifs && (
-              <div className="absolute right-0 top-12 w-80 rounded-2xl bg-white border border-[#E9E7E2] shadow-lg p-3 space-y-2 z-50">
-                <div className="text-xs font-semibold uppercase tracking-wider text-[#777777] px-1">
+              <div className="absolute right-0 top-12 w-80 rounded-3xl bg-white border border-[#E3E6EC] shadow-xl p-3 space-y-2 z-50">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#666B75] px-2 pt-1">
                   Notifications récentes
                 </div>
                 {notifs.length === 0 ? (
-                  <p className="text-xs text-[#777777] px-1 py-2">Aucune notification pour le moment.</p>
+                  <p className="text-xs text-[#666B75] px-2 py-2">
+                    Aucune notification pour le moment.
+                  </p>
                 ) : (
                   <div className="max-h-72 overflow-y-auto space-y-1.5">
                     {notifs.map((n) => (
@@ -192,10 +194,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                         key={n.id}
                         href={n.link_url || "/app"}
                         onClick={() => setShowNotifs(false)}
-                        className="block rounded-xl p-2.5 bg-[#F8F7F4] hover:bg-[#E9E7E2]/60 transition-colors"
+                        className="block rounded-2xl p-3 bg-[#F5F6F8] hover:bg-[#ECEEF2] transition-colors"
                       >
-                        <div className="text-xs font-semibold text-[#151515]">{n.title}</div>
-                        <div className="text-xs text-[#777777] mt-0.5">{n.body}</div>
+                        <div className="text-xs font-semibold text-[#111111]">{n.title}</div>
+                        <div className="text-xs text-[#666B75] mt-0.5">{n.body}</div>
                       </Link>
                     ))}
                   </div>
@@ -209,7 +211,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <main className="max-w-6xl mx-auto px-4 py-6">{children}</main>
 
       {/* Mobile Bottom Nav */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-[#E9E7E2] px-2 py-2 flex items-center justify-around">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-[#E3E6EC] px-2 py-2 flex items-center justify-around">
         {navItems.map((item) => {
           const active = pathname === item.href;
           const Icon = item.icon;
@@ -217,14 +219,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               key={item.href}
               href={item.href}
-              className={`relative flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-medium ${
-                active ? "text-[#F16C4B]" : "text-[#777777]"
+              className={`relative flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[11px] font-semibold ${
+                active ? "text-[#1B4BFF]" : "text-[#666B75]"
               }`}
             >
               <Icon className="w-5 h-5" />
               <span>{item.label}</span>
               {item.badge ? (
-                <span className="absolute top-0 right-1 h-4 min-w-4 px-1 rounded-full bg-[#F16C4B] text-white text-[10px] flex items-center justify-center">
+                <span className="absolute top-0 right-1 h-4 min-w-4 px-1 rounded-full bg-[#1B4BFF] text-white text-[10px] flex items-center justify-center">
                   {item.badge}
                 </span>
               ) : null}

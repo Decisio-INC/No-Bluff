@@ -1,24 +1,27 @@
 @import "tailwindcss";
 
 :root {
-  --nb-black: #151515;
-  --nb-offwhite: #F8F7F4;
-  --nb-charcoal: #292929;
-  --nb-gray: #777777;
-  --nb-light-gray: #E9E7E2;
-  --nb-coral: #F16C4B;
-  --nb-coral-hover: #DC5838;
-  --nb-sand: #D9C6AC;
+  /* Charte NO BLUFF — Précision Mathématique (Grille 8px · Contraste WCAG AAA/AA) */
+  --nb-canvas: #FFFFFF;        /* Blanc pur : respiration & clarté (contraste 18.8:1 avec Ink) */
+  --nb-surface: #F5F6F8;       /* Surface brume neutre */
+  --nb-surface-alt: #ECEEF2;   /* Surface secondaire interactive */
+  --nb-border: #E3E6EC;        /* Bordure fine 1px */
+  --nb-ink: #111111;           /* Noir encre principal */
+  --nb-ink-soft: #2E3138;      /* Charbon corps de texte */
+  --nb-muted: #666B75;         /* Gris secondaire lisible (>= 5.2:1 sur blanc) */
 
-  /* Couleurs fonctionnelles strictement sémantiques */
-  --nb-success: #1F7A53;
-  --nb-success-bg: #E8F4EE;
-  --nb-danger: #C93B2B;
-  --nb-danger-bg: #FCECEB;
-  --nb-info: #2B5B84;
-  --nb-info-bg: #EAF1F7;
-  --nb-warning: #C87D20;
-  --nb-warning-bg: #FDF4E7;
+  /* Signature propriétaire NO BLUFF : Cobalt Vérité (écart chromatique maximal vs Tinder/Bumble/Hinge) */
+  --nb-brand: #1B4BFF;
+  --nb-brand-hover: #103BE0;
+  --nb-brand-soft: #EEF2FF;
+
+  /* Sémantique fonctionnelle stricte (jamais décorative) */
+  --nb-match: #0E9F6E;
+  --nb-match-bg: #ECFDF5;
+  --nb-warn: #B45309;
+  --nb-warn-bg: #FFFBEB;
+  --nb-danger: #DC2626;
+  --nb-danger-bg: #FEF2F2;
 }
 
 * {
@@ -27,14 +30,16 @@
 
 html,
 body {
-  background-color: var(--nb-offwhite);
-  color: var(--nb-black);
+  background-color: var(--nb-canvas);
+  color: var(--nb-ink);
   font-family: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 h1, h2, h3, h4, .font-display {
   font-family: var(--font-manrope), "Manrope", system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.025em;
 }
 
 .tabular-nums {
@@ -47,9 +52,4 @@ h1, h2, h3, h4, .font-display {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after {
-  animation-duration: 0.01ms !important;
-  transition-duration: 0.01ms !important;
 }
