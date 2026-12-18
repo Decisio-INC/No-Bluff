@@ -759,44 +759,44 @@ export function ensureSeeded(db: DatabaseSync): void {
     `INSERT OR IGNORE INTO admin_roles (user_id, role, granted_by, created_at) VALUES ('usr_admin', 'SUPER_ADMIN', 'system', ?)`
   ).run(now);
 
-  // Interactions de démo réalistes :
+  // Interactions de démo réalistes (IDs déterministes pour compatibilité multi-instances serverless) :
   // 1) Thomas a liké Camille avec un commentaire ciblé (visible dans Likes reçus de Camille)
-  const likeThomasId = generateId("lik");
+  const likeThomasId = "lik_thomas_camille";
   db.prepare(
-    `INSERT INTO likes (id, sender_id, receiver_id, target_type, is_super_like, status, created_at)
+    `INSERT OR IGNORE INTO likes (id, sender_id, receiver_id, target_type, is_super_like, status, created_at)
      VALUES (?, 'usr_thomas', 'usr_camille', 'PROMPT', 1, 'PENDING', ?)`
   ).run(likeThomasId, now);
   db.prepare(
-    `INSERT INTO comments (id, like_id, author_id, content, moderation_flag, created_at)
+    `INSERT OR IGNORE INTO comments (id, like_id, author_id, content, moderation_flag, created_at)
      VALUES (?, ?, 'usr_thomas', 'Ta franchise sur le projet de vie donne vraiment confiance. Ton dimanche escalade + cuisine me parle beaucoup.', 'CLEAN', ?)`
-  ).run(generateId("cmt"), likeThomasId, now);
+  ).run("cmt_thomas_camille", likeThomasId, now);
 
   // 2) Match actif entre Camille et Lucas + conversation démarrée
-  const matchId = generateId("mat");
+  const matchId = "mat_camille_lucas";
   db.prepare(
-    `INSERT INTO matches (id, user_a_id, user_b_id, mutual_score, status, created_at)
+    `INSERT OR IGNORE INTO matches (id, user_a_id, user_b_id, mutual_score, status, created_at)
      VALUES (?, 'usr_camille', 'usr_lucas', 91, 'ACTIVE', ?)`
   ).run(matchId, now);
 
-  const convId = generateId("cnv");
+  const convId = "cnv_camille_lucas";
   db.prepare(
-    `INSERT INTO conversations (id, match_id, last_message_at, created_at) VALUES (?, ?, ?, ?)`
+    `INSERT OR IGNORE INTO conversations (id, match_id, last_message_at, created_at) VALUES (?, ?, ?, ?)`
   ).run(convId, matchId, now, now);
 
   db.prepare(
-    `INSERT INTO messages (id, conversation_id, sender_id, body, message_type, created_at)
+    `INSERT OR IGNORE INTO messages (id, conversation_id, sender_id, body, message_type, created_at)
      VALUES (?, ?, 'usr_lucas', 'Bonjour Camille ! J''ai vu qu''on avait 91 % de compatibilité et le même alignement sur la transparence. Qu''est-ce qui te plaît le plus dans l''architecture intérieure en ce moment ?', 'TEXT', ?)`
-  ).run(generateId("msg"), convId, now);
+  ).run("msg_lucas_camille_1", convId, now);
 
   // 3) Notification pour Camille
   db.prepare(
-    `INSERT INTO notifications (id, user_id, type, title, body, link_url, is_read, created_at)
+    `INSERT OR IGNORE INTO notifications (id, user_id, type, title, body, link_url, is_read, created_at)
      VALUES (?, 'usr_camille', 'COUP_DE_COEUR', 'Nouveau coup de cœur reçu', 'Thomas a réagi à ton prompt avec un message.', '/app/likes', 0, ?)`
-  ).run(generateId("ntf"), now);
+  ).run("ntf_camille_1", now);
 
   // 4) Signalement exemple dans la file Admin
   db.prepare(
-    `INSERT INTO reports (id, reporter_id, reported_user_id, target_type, reason, details, priority, status, created_at, updated_at)
+    `INSERT OR IGNORE INTO reports (id, reporter_id, reported_user_id, target_type, reason, details, priority, status, created_at, updated_at)
      VALUES (?, 'usr_camille', 'usr_marc', 'PROFILE', 'Profil incomplet ou flou', 'Exemple de signalement de test pour la file de modération Admin.', 'LOW', 'OPEN', ?, ?)`
-  ).run(generateId("rep"), now, now);
+  ).run("rep_demo_1", now, now);
 }

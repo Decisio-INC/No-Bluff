@@ -197,7 +197,52 @@ export default function AdminPage() {
 
             <section className="rounded-[28px] bg-white border border-[#E3E6EC] p-6 space-y-3">
               <h2 className="font-display text-lg font-extrabold">Gestion des utilisateurs</h2>
-              <div className="overflow-x-auto">
+
+              {/* Cartes mobiles sans défilement horizontal */}
+              <div className="md:hidden space-y-2.5">
+                {data.users.map((u) => (
+                  <div
+                    key={String(u.id)}
+                    className="rounded-2xl bg-[#F5F6F8] p-3.5 space-y-2 text-xs"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="font-bold text-[#111111] truncate">
+                          {String(u.display_name)}
+                        </div>
+                        <div className="text-[11px] text-[#666B75] truncate">{String(u.email)}</div>
+                      </div>
+                      <span className="shrink-0 font-bold text-[#111111]">{String(u.status)}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-[11px] text-[#666B75]">
+                      <span>
+                        {String(u.city)} · {String(u.plan)}
+                      </span>
+                      <span className="font-semibold text-[#111111] tabular-nums">
+                        Complétude {String(u.completeness_score)}%
+                      </span>
+                    </div>
+                    <div className="flex gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setUserStatus(String(u.id), "ACTIVE")}
+                        className="flex-1 py-2 rounded-full bg-[#ECFDF5] text-[#0E9F6E] font-semibold cursor-pointer"
+                      >
+                        Activer
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setUserStatus(String(u.id), "SUSPENDED")}
+                        className="flex-1 py-2 rounded-full bg-[#FFFBEB] text-[#B45309] font-semibold cursor-pointer"
+                      >
+                        Suspendre
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="border-b border-[#E3E6EC] text-[#666B75]">

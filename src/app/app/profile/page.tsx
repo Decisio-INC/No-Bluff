@@ -199,7 +199,7 @@ export default function ProfilePage() {
           </div>
         )}
 
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        <div className="flex flex-wrap gap-2">
           {[
             { id: "general", label: "Général & Prompts" },
             { id: "physical", label: "Physique & Mode de vie" },
@@ -211,7 +211,7 @@ export default function ProfilePage() {
               key={t.id}
               type="button"
               onClick={() => setTab(t.id as typeof tab)}
-              className={`shrink-0 px-4 py-2.5 rounded-full text-xs font-bold cursor-pointer transition-colors ${
+              className={`px-3.5 py-2 rounded-full text-xs font-bold cursor-pointer transition-colors ${
                 tab === t.id
                   ? "bg-[#111111] text-white"
                   : "bg-[#F5F6F8] text-[#2E3138] hover:bg-[#ECEEF2]"

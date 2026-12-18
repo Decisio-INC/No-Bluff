@@ -189,8 +189,8 @@ export default function MessagesPage() {
               </div>
             ) : (
               <>
-                <div className="p-4 border-b border-[#E3E6EC] flex items-center justify-between gap-3">
-                  <div>
+                <div className="p-4 border-b border-[#E3E6EC] flex flex-wrap items-center justify-between gap-2.5">
+                  <div className="min-w-0">
                     <div className="font-display font-bold text-base">
                       {partner.displayName}, {partner.age}
                     </div>
@@ -198,18 +198,18 @@ export default function MessagesPage() {
                       {partner.approximateArea} · Compatibilité {partner.compatibility?.mutualScore}%
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
                       onClick={unmatchCurrent}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#F5F6F8] text-xs font-semibold hover:bg-[#ECEEF2] cursor-pointer"
+                      className="inline-flex items-center gap-1 whitespace-nowrap px-3 py-1.5 rounded-full bg-[#F5F6F8] text-xs font-semibold hover:bg-[#ECEEF2] cursor-pointer"
                     >
                       <Unlink className="w-3.5 h-3.5" /> Fin du match
                     </button>
                     <button
                       type="button"
                       onClick={blockPartner}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#FEF2F2] text-xs font-semibold text-[#DC2626] cursor-pointer"
+                      className="inline-flex items-center gap-1 whitespace-nowrap px-3 py-1.5 rounded-full bg-[#FEF2F2] text-xs font-semibold text-[#DC2626] cursor-pointer"
                     >
                       <Ban className="w-3.5 h-3.5" /> Bloquer
                     </button>
@@ -264,13 +264,13 @@ export default function MessagesPage() {
                         <Sparkles className="w-3.5 h-3.5 text-[#1B4BFF]" />
                         <span>Suggestions basées sur le profil visible :</span>
                       </div>
-                      <div className="flex gap-2 overflow-x-auto pb-1">
+                      <div className="flex flex-wrap gap-2">
                         {icebreakers.map((s, idx) => (
                           <button
                             key={idx}
                             type="button"
                             onClick={() => setDraft(s)}
-                            className="shrink-0 max-w-xs truncate px-3.5 py-1.5 rounded-full bg-[#EEF2FF] text-[#1B4BFF] text-xs font-medium cursor-pointer"
+                            className="text-left px-3.5 py-2 rounded-2xl bg-[#EEF2FF] text-[#1B4BFF] text-xs font-medium leading-snug cursor-pointer"
                           >
                             {s}
                           </button>
