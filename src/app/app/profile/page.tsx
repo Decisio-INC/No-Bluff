@@ -170,11 +170,11 @@ export default function ProfilePage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="font-display text-2xl font-extrabold">
-              TON PROFIL PREND FORME.
+              Ton profil prend forme.
             </h1>
             <p className="text-xs text-[#666B75]">
               Complété à <strong className="text-[#111111] tabular-nums">{completeness}%</strong> ·
-              Plus tu renseignes d&apos;informations, plus les compatibilités sont pertinentes.
+              Plus tu renseignes d&apos;informations, plus les compatibilités sont précises.
             </p>
           </div>
           <div className="w-52 h-2.5 rounded-full bg-[#ECEEF2] overflow-hidden">

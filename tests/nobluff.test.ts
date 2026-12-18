@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
+import QRCode from "qrcode";
 import { describe, expect, it } from "vitest";
 import { verifyStripeWebhookSignature } from "@/app/api/billing/webhook/route";
 import { moderateUserText } from "@/lib/ai/router";
@@ -242,5 +243,13 @@ describe("NO BLUFF — Sécurité, Persistance SQLite, Confidentialité & Modér
     expect(verifyStripeWebhookSignature(payload, `t=${ts},v1=${sig}`, secret)).toBe(true);
     expect(verifyStripeWebhookSignature(payload, `t=${ts},v1=${sig}zz`, secret)).toBe(false);
     expect(verifyStripeWebhookSignature('{"tampered":true}', `t=${ts},v1=${sig}`, secret)).toBe(false);
+  });
+
+  it("génère un tag QR ISO valide vers /rejoindre", () => {
+    const qr = QRCode.create("https://no-bluff.vercel.app/rejoindre?utm_source=qr_tag", {
+      errorCorrectionLevel: "M",
+    });
+    expect(qr.modules.size).toBeGreaterThanOrEqual(21);
+    expect(qr.modules.data.some((v) => Boolean(v))).toBe(true);
   });
 });

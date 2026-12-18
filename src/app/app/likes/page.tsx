@@ -71,7 +71,7 @@ export default function LikesPage() {
       <div className="space-y-6">
         <div>
           <h1 className="font-display text-2xl font-extrabold">
-            QUELQU&apos;UN A REMARQUÉ TON PROFIL.
+            Quelqu&apos;un a remarqué ton profil.
           </h1>
           <p className="text-xs text-[#666B75]">
             Une personne s&apos;intéresse à toi. À toi de voir si l&apos;intérêt est réciproque.

@@ -143,10 +143,10 @@ export default function SettingsPage() {
     <AppShell>
       <div className="space-y-6">
         <div>
-          <h1 className="font-display text-2xl font-extrabold">TON PROFIL. TES RÈGLES.</h1>
+          <h1 className="font-display text-2xl font-extrabold">Ton profil. Tes règles.</h1>
           <p className="text-xs text-[#666B75]">
-            NO BLUFF ne veut pas dire tout dévoiler. Tu décides de ce qui est visible, vérifié ou
-            strictement privé.
+            Transparence ne veut pas dire tout dévoiler. Tu décides de ce qui est visible, vérifié
+            ou strictement privé.
           </p>
         </div>
 

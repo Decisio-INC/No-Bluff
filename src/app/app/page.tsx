@@ -169,9 +169,9 @@ export default function DiscoverPage() {
         {/* Header bar */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="font-display text-2xl font-extrabold">À TOI DE VOIR.</h1>
+            <h1 className="font-display text-2xl font-extrabold">À toi de voir.</h1>
             <p className="text-xs text-[#666B75]">
-              Des profils. Des attentes. Des possibilités — classées selon votre compatibilité
+              Des profils. Des attentes. Des possibilités — classés selon votre compatibilité
               réciproque.
             </p>
           </div>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { NoBluffLogo } from "@/components/NoBluffLogo";
 import { ParallaxLayer } from "@/components/ParallaxLayer";
+import { QrCodeTag } from "@/components/QrCodeTag";
 import {
   ArrowRight,
   Check,
@@ -32,7 +33,7 @@ const INTERACTIVE_SCENARIOS = [
       { label: "Mode de vie", state: "Compatibles", pct: 86, tone: "text-white" },
       { label: "Préférences physiques", state: "Compatibles", pct: 88, tone: "text-white" },
     ],
-    quote: "« On arrête de découvrir les incompatibilités au troisième rendez-vous. »",
+    quote: "« Plus besoin de trois rendez-vous pour savoir si vous voulez la même vie. »",
   },
   {
     id: "partial",
@@ -49,7 +50,7 @@ const INTERACTIVE_SCENARIOS = [
       { label: "Valeurs & rythme", state: "À clarifier", pct: null, tone: "text-[#FBBF24]" },
       { label: "Proximité géographique", state: "Compatibles", pct: 88, tone: "text-white" },
     ],
-    quote: "« Pas de pourcentage magique : ce qui n'est pas renseigné reste à clarifier. »",
+    quote: "« Ce qui n'est pas renseigné reste à clarifier — jamais sanctionné d'office. »",
   },
   {
     id: "nonexcl",
@@ -66,29 +67,29 @@ const INTERACTIVE_SCENARIOS = [
       { label: "Mode de vie", state: "Compatibles", pct: 76, tone: "text-white" },
       { label: "Centres d'intérêt", state: "Compatibles", pct: 72, tone: "text-white" },
     ],
-    quote: "« Tu ne veux pas la même chose ? Autant le savoir avant le premier café. »",
+    quote: "« Vos attentes divergent sur l'exclusivité : zéro malentendu, zéro temps perdu. »",
   },
 ];
 
 const CAMPAIGN_SLIDES = [
   {
-    tag: "Campagne 1 · Le physique",
-    headline: "LE PHYSIQUE COMPTE ? ARRÊTE DE DIRE LE CONTRAIRE.",
-    body: "Tu as une préférence pour une taille, une silhouette ou une morphologie ? Tu peux l'exprimer. Tu ne veux pas communiquer tes mensurations ? Tu gardes le contrôle. Ici, on ne te demande pas de prétendre que le physique ne compte jamais.",
+    tag: "Le physique",
+    headline: "Le physique compte ? Arrête de dire le contraire.",
+    body: "Une taille, une silhouette, une allure qui te plaît : exprime tes préférences sans gêne. Tu préfères garder tes propres mensurations privées ? C'est toi qui décides.",
     image: "/images/profiles/camille.jpg",
     caption: "Le prince charmant n'existe peut-être pas. Tes critères, si.",
   },
   {
-    tag: "Campagne 2 · L'argent",
-    headline: "TU VEUX SAVOIR COMBIEN IL GAGNE ? ET ALORS ?",
-    body: "Revenus, profession, ambition, stabilité, projet professionnel. Tu recherches une situation financière particulière ? Tu peux le préciser. Tu préfères ne pas afficher tes revenus ? C'est ton choix. Avoir des attentes financières n'est pas juger la valeur d'une personne.",
+    tag: "L'argent",
+    headline: "Tu veux savoir s'il est stable financièrement ? Et alors ?",
+    body: "Profession, ambition, revenus, rapport à l'argent : ici, les attentes matérielles se disent sans tabou, sans jamais réduire la valeur d'une personne à son salaire.",
     image: "/images/profiles/soren.jpg",
-    caption: "L'argent compte ? Parlons-en sans faux-semblants.",
+    caption: "Dire ce qu'on attend évite de perdre des mois à deviner.",
   },
   {
-    tag: "Campagne 3 · Les faux-semblants",
-    headline: "3 RENDEZ-VOUS POUR DÉCOUVRIR QUE ÇA NE COLLE PAS ?",
-    body: "Tu recherches une relation sérieuse ? Tu veux des enfants ou tu n'en veux pas ? Tu souhaites une relation exclusive ? Dis-le. Le but n'est pas de multiplier les matchs : c'est de multiplier les bonnes correspondances.",
+    tag: "Les faux-semblants",
+    headline: "Trois rendez-vous pour découvrir que ça ne colle pas ?",
+    body: "Relation sérieuse, envie d'enfants ou non, exclusivité, rythme de vie : pose tes cartes dès le départ. Le but n'est pas d'accumuler des matchs, mais de trouver les bonnes correspondances.",
     image: "/images/profiles/ines.jpg",
     caption: "On ne cherche pas à plaire à tout le monde. On cherche à correspondre.",
   },
@@ -96,28 +97,28 @@ const CAMPAIGN_SLIDES = [
 
 const FAQS = [
   {
-    q: "Est-ce que je dois afficher toutes mes mensurations ?",
-    a: "Non. Tu peux renseigner des informations précises et choisir celles que tu souhaites partager.",
+    q: "Dois-je afficher toutes mes mensurations ?",
+    a: "Non. Chaque champ est facultatif et tu décides précisément ce que tu veux partager ou masquer.",
   },
   {
-    q: "Est-ce que je dois afficher mes revenus ?",
-    a: "Non. Les informations financières sont facultatives. Une donnée déclarée n'est pas automatiquement vérifiée.",
+    q: "Dois-je afficher mes revenus ?",
+    a: "Non. Les informations financières sont optionnelles et privées par défaut. Une donnée déclarée est toujours distinguée d'une donnée vérifiée.",
   },
   {
-    q: "Est-ce que l'application est réservée aux personnes qui recherchent une relation sérieuse ?",
-    a: "Non. Tu peux indiquer tes intentions, à condition de les exprimer clairement et de respecter celles des autres.",
+    q: "L'application est-elle réservée aux relations sérieuses ?",
+    a: "Non. Relation sérieuse, mariage, durable sans mariage ou non-exclusivité : l'essentiel est d'annoncer la couleur clairement.",
   },
   {
-    q: "Est-ce que je peux définir des critères physiques ?",
-    a: "Oui. Tu peux préciser tes préférences et leur importance. Les autres utilisateurs gardent le contrôle sur leurs informations.",
+    q: "Puis-je définir des critères physiques précis ?",
+    a: "Oui, et indiquer leur importance (jusqu'au critère non négociable), tout en respectant le contrôle de chacun sur ses données.",
   },
   {
-    q: "Est-ce que la compatibilité garantit une relation ?",
-    a: "Non. Elle aide à identifier les correspondances entre vos attentes. Une rencontre reste une rencontre entre deux personnes.",
+    q: "Un score élevé garantit-il une histoire d'amour ?",
+    a: "Non. Le score mesure la convergence objective de vos attentes. La rencontre reste humaine, jamais promise à l'avance.",
   },
   {
-    q: "Est-ce que mes informations intimes sont publiques ?",
-    a: "Non. Les informations sensibles bénéficient de paramètres de confidentialité renforcés et ne sont jamais publiques par défaut.",
+    q: "Mes préférences intimes sont-elles publiques ?",
+    a: "Jamais. Le module intime est isolé, chiffré et strictement privé par défaut.",
   },
 ];
 
@@ -167,10 +168,10 @@ export default function LandingPage() {
               Tes critères
             </a>
             <a href="#campagnes" className="hover:text-[#1B4BFF] transition-colors">
-              Physique & Argent
+              Sans détour
             </a>
             <a href="#compatibilite" className="hover:text-[#1B4BFF] transition-colors">
-              Matching A ↔ B
+              Compatibilité
             </a>
             <a href="#offres" className="hover:text-[#1B4BFF] transition-colors">
               Offres
@@ -184,23 +185,23 @@ export default function LandingPage() {
             <button
               type="button"
               onClick={() => setShowDownloadModal(true)}
-              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F5F6F8] hover:bg-[#ECEEF2] text-[#111111] text-xs font-bold transition-colors cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F5F6F8] hover:bg-[#ECEEF2] text-[#111111] text-xs font-semibold transition-colors cursor-pointer"
             >
-              <Smartphone className="w-3.5 h-3.5 text-[#1B4BFF]" />
-              <span>Télécharger</span>
+              <QrCode className="w-3.5 h-3.5 text-[#1B4BFF]" />
+              <span>Tag mobile</span>
             </button>
             <Link
               href="/rejoindre"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1B4BFF] text-white text-xs sm:text-sm font-bold hover:bg-[#103BE0] transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1B4BFF] text-white text-xs sm:text-sm font-semibold hover:bg-[#103BE0] transition-colors"
             >
-              <span>REJOINDRE NO BLUFF</span>
+              <span>Rejoindre</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
         </div>
       </header>
 
-      {/* 1. Hero — Frontal & Visuel avec Parallaxe */}
+      {/* 1. Hero — Editorial Punch + Parallaxe + Tag Mobile Scannable */}
       <section className="relative min-h-[86vh] flex items-end overflow-hidden bg-[#111111]">
         <ParallaxLayer speed={-0.18} className="absolute inset-0 -top-12 -bottom-12">
           <img
@@ -213,80 +214,71 @@ export default function LandingPage() {
 
         <div className="relative z-10 max-w-6xl mx-auto w-full px-4 py-14 md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
           <div className="lg:col-span-8 space-y-5 text-white">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur text-xs font-bold tracking-wider uppercase text-white">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur text-xs font-semibold text-white">
               <span className="w-2 h-2 rounded-full bg-[#1B4BFF]" />
-              <span>CARTE SUR TABLE. PAS DE CINÉMA.</span>
+              <span>Carte sur table · Pas de cinéma</span>
             </div>
 
-            <h1 className="font-editorial text-4xl sm:text-6xl md:text-7xl font-medium leading-[1.02] tracking-tight">
-              ON ARRÊTE DE{" "}
-              <span className="italic text-[#93C5FD]">FAIRE SEMBLANT.</span>
+            <h1 className="font-editorial text-4xl sm:text-6xl md:text-7xl font-medium leading-[1.03] tracking-tight">
+              On arrête de{" "}
+              <span className="italic text-[#93C5FD]">faire semblant.</span>
             </h1>
 
-            <p className="text-lg sm:text-xl font-semibold text-white max-w-2xl">
-              Tu as des critères. Assume-les.
+            <p className="text-lg sm:text-xl font-semibold text-white max-w-xl">
+              Tu as des critères. Autant les assumer.
             </p>
 
             <p className="text-sm sm:text-base text-white/85 max-w-2xl leading-relaxed">
-              Tu regardes le physique ? Tu regardes les revenus ? Tu veux quelqu&apos;un de sportif,
-              d&apos;ambitieux, de stable, de drôle, de sérieux ? Très bien. Mais pourquoi faire
-              semblant que tout ça ne compte pas ?
+              Tu regardes le physique. Tu regardes la stabilité. Tu sais ce que tu veux — ou ce que
+              tu ne veux plus. Dis-le dès le départ, et découvre les profils qui correspondent à tes
+              attentes dans les deux sens.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <Link
                 href="/rejoindre"
-                className="inline-flex items-center gap-2.5 px-7 py-4 rounded-full bg-[#1B4BFF] text-white font-bold text-sm hover:bg-[#103BE0] transition-all shadow-lg shadow-[#1B4BFF]/30"
+                className="inline-flex items-center gap-2.5 px-7 py-4 rounded-full bg-[#1B4BFF] text-white font-semibold text-sm hover:bg-[#103BE0] transition-all shadow-lg shadow-[#1B4BFF]/30"
               >
-                <span>REJOINDRE NO BLUFF</span>
+                <span>Rejoindre No Bluff</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <button
                 type="button"
                 onClick={() => setShowDownloadModal(true)}
-                className="inline-flex items-center gap-2.5 px-6 py-4 rounded-full bg-white text-[#111111] font-bold text-sm hover:bg-white/90 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2.5 px-6 py-4 rounded-full bg-white text-[#111111] font-semibold text-sm hover:bg-white/90 transition-colors cursor-pointer"
               >
-                <QrCode className="w-4 h-4 text-[#1B4BFF]" />
-                <span>Télécharger l&apos;app</span>
+                <Smartphone className="w-4 h-4 text-[#1B4BFF]" />
+                <span>Ouvrir sur téléphone</span>
               </button>
             </div>
 
             <div className="text-xs font-medium text-white/70">
-              Inscription gratuite. Réservé aux adultes (18+).
+              Inscription gratuite · Réservé aux adultes (18+) · Zéro notation des corps
             </div>
           </div>
 
+          {/* Scannable Photo Tag right in Hero on desktop */}
           <div className="lg:col-span-4 hidden lg:flex justify-end">
             <ParallaxLayer speed={0.14}>
-              <div className="w-72 rounded-[28px] bg-white/95 backdrop-blur p-5 shadow-2xl space-y-3 text-[#111111]">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-[#1B4BFF]">
-                  Tes critères existent. Autant les assumer.
-                </div>
-                <div className="flex items-center justify-between border-t border-[#E3E6EC] pt-3">
-                  <span className="text-xs font-bold">Compatibilité réciproque</span>
-                  <span className="text-lg font-extrabold text-[#0E9F6E] tabular-nums">91%</span>
-                </div>
-                <div className="h-1.5 rounded-full bg-[#ECEEF2] overflow-hidden">
-                  <div className="h-full w-[91%] bg-[#0E9F6E] rounded-full" />
-                </div>
-                <p className="text-[11px] text-[#666B75]">
-                  Moins de suppositions. Plus de transparence.
-                </p>
-              </div>
+              <QrCodeTag
+                size={136}
+                label="Photographiez ce tag"
+                sublabel="Accès direct mobile"
+              />
             </ParallaxLayer>
           </div>
         </div>
       </section>
 
-      {/* 2. Tu as des critères. On le sait. (Asymétrie Hinge + Parallaxe) */}
+      {/* 2. Tu as des critères. Autant les dire. (Asymétrie Hinge + Parallaxe) */}
       <section id="criteres" className="max-w-6xl mx-auto px-4 py-24 space-y-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-6 space-y-3">
-            <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#1B4BFF]">
+            <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#1B4BFF]">
               Juste de la clarté
             </div>
             <h2 className="font-editorial text-4xl md:text-5xl font-medium leading-[1.06] text-[#111111]">
-              TU AS DES CRITÈRES. ON LE SAIT.
+              Tu as des critères. On le sait.
             </h2>
           </div>
 
@@ -304,18 +296,16 @@ export default function LandingPage() {
 
           <div className="lg:col-span-4 lg:pt-8 space-y-4">
             <p className="text-sm font-semibold text-[#111111] leading-relaxed">
-              Tu veux connaître sa taille ? Sa silhouette ? Son mode de vie ? Et toi, tu veux
-              savoir s&apos;il est ambitieux, stable, sportif, combien il gagne ou quel projet de
-              vie il poursuit ?
+              Sa taille, son allure, son rythme de vie, son ambition ou son projet de famille :
+              pourquoi attendre des semaines pour découvrir ce qui compte vraiment ?
             </p>
             <p className="text-xs text-[#666B75] leading-relaxed">
-              Alors pourquoi tourner autour du pot ? Chez NO BLUFF, les critères ne sont pas un
-              secret honteux. Pas de jugement. Pas de faux discours. Pas de promesses déguisées.
+              Chez No Bluff, les critères ne sont pas un secret honteux. Aucun jugement, aucun
+              discours hypocrite — juste deux personnes lucides.
             </p>
           </div>
         </div>
 
-        {/* 3 Blocs Piliers Frontaux + Image Parallaxe */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-5 overflow-hidden rounded-[32px] bg-[#F5F6F8]">
             <ParallaxLayer speed={-0.1}>
@@ -329,44 +319,43 @@ export default function LandingPage() {
 
           <div className="lg:col-span-7 grid grid-cols-1 gap-4">
             <div className="rounded-[24px] bg-[#F5F6F8] p-6 space-y-2">
-              <div className="text-xs font-extrabold uppercase tracking-wider text-[#1B4BFF]">
+              <div className="text-xs font-bold text-[#1B4BFF]">
                 01 · Le physique compte ? Assume-le.
               </div>
               <p className="text-sm text-[#111111] font-medium leading-relaxed">
-                Préférence pour une taille, une silhouette ou une morphologie ? Tu peux l&apos;exprimer.
-                Tu ne veux pas communiquer tes mensurations ? Tu gardes le contrôle.
+                Exprime tes préférences de taille, de silhouette ou de style. Et si tu préfères
+                garder certaines mensurations pour toi, tu gardes le contrôle.
               </p>
             </div>
 
             <div className="rounded-[24px] bg-[#F5F6F8] p-6 space-y-2">
-              <div className="text-xs font-extrabold uppercase tracking-wider text-[#1B4BFF]">
+              <div className="text-xs font-bold text-[#1B4BFF]">
                 02 · L&apos;argent compte ? Parlons-en.
               </div>
               <p className="text-sm text-[#111111] font-medium leading-relaxed">
-                Revenus, profession, ambition, stabilité. Tu peux préciser tes attentes — ou masquer
-                tes revenus. Avoir des attentes financières n&apos;est pas juger la valeur d&apos;une personne.
+                Situation professionnelle, ambition, stabilité financière : tu peux préciser ce que
+                tu recherches, sans confondre attentes matérielles et valeur humaine.
               </p>
             </div>
 
             <div className="rounded-[24px] bg-[#111111] text-white p-6 space-y-2">
-              <div className="text-xs font-extrabold uppercase tracking-wider text-[#60A5FA]">
-                03 · Fini les grandes surprises au 3e rendez-vous.
+              <div className="text-xs font-bold text-[#60A5FA]">
+                03 · Fini les surprises au troisième rendez-vous.
               </div>
               <p className="text-sm text-white/90 leading-relaxed">
-                Relation sérieuse, enfants ou pas d&apos;enfants, exclusivité, mode de vie ou
-                intimité : dis-le. Le but n&apos;est pas de multiplier les matchs, mais les bonnes
-                correspondances.
+                Sérieux, exclusif, envie d&apos;enfants ou liberté assumée : dis-le dès le profil. Le
+                but n&apos;est pas de multiplier les matchs, mais les vraies correspondances.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 3. Campagnes Clivantes — Carrousel éditorial sombre (Hinge style + Parallaxe) */}
+      {/* 3. Campagnes Éditoriales — Carrousel sombre avec Parallaxe */}
       <section id="campagnes" className="bg-[#111111] text-white py-24 overflow-hidden">
         <div className="max-w-6xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7 space-y-7">
-            <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#60A5FA]">
+            <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#60A5FA]">
               {activeSlide.tag}
             </div>
 
@@ -380,7 +369,6 @@ export default function LandingPage() {
 
             <div className="text-xs font-semibold text-[#34D399]">{activeSlide.caption}</div>
 
-            {/* 3-segment progress tablist */}
             <div className="grid grid-cols-3 gap-3 pt-3 max-w-md" role="tablist">
               {CAMPAIGN_SLIDES.map((sl, idx) => (
                 <button
@@ -399,8 +387,8 @@ export default function LandingPage() {
                         : "bg-white/25 group-hover:bg-white/50"
                     }`}
                   />
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-white/55 mt-2 truncate">
-                    {sl.tag.split("·")[1]?.trim()}
+                  <div className="text-[11px] font-semibold text-white/65 mt-2 truncate">
+                    {sl.tag}
                   </div>
                 </button>
               ))}
@@ -421,20 +409,19 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 4. Ton Profil. Tes Règles. + Simulateur de Matching Réciproque */}
+      {/* 4. Ton profil, tes règles + Simulateur de compatibilité A <-> B */}
       <section id="compatibilite" className="bg-[#F5F6F8] py-24 overflow-hidden">
         <div className="max-w-6xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-6 space-y-6">
-            <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#1B4BFF]">
+            <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#1B4BFF]">
               Le matching qui regarde les deux côtés
             </div>
             <h2 className="font-editorial text-4xl font-medium leading-[1.08]">
-              TON PROFIL. TES RÈGLES.
+              Ton profil, tes règles.
             </h2>
             <p className="text-sm text-[#2E3138] leading-relaxed">
-              La transparence ne signifie pas que tu dois tout dévoiler. Elle signifie que tu
-              n&apos;as plus besoin de jouer un rôle. Tu décides : ce que tu renseignes, ce que tu
-              affiches, ce que tu gardes privé et ce qui est non négociable.
+              La transparence ne veut pas dire tout dévoiler à tout le monde. Tu choisis ce qui est
+              public, ce qui reste privé et ce qui est non négociable.
             </p>
 
             <div className="grid grid-cols-2 gap-4 pt-1">
@@ -471,7 +458,7 @@ export default function LandingPage() {
                   key={sc.id}
                   type="button"
                   onClick={() => setScenarioIdx(i)}
-                  className={`flex-1 py-2.5 px-3 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                  className={`flex-1 py-2.5 px-3 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                     scenarioIdx === i
                       ? "bg-[#111111] text-white"
                       : "text-[#666B75] hover:text-[#111111]"
@@ -487,10 +474,10 @@ export default function LandingPage() {
                 <div>
                   <div className="text-sm font-bold">{activeScenario.name}</div>
                   <div className="text-[11px] text-white/60">
-                    {activeScenario.city} · Données fictives
+                    {activeScenario.city} · Exemple illustratif
                   </div>
                 </div>
-                <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-white/10">
+                <span className="text-[11px] font-semibold px-3 py-1 rounded-full bg-white/10">
                   Complétude {activeScenario.completeness}%
                 </span>
               </div>
@@ -504,7 +491,7 @@ export default function LandingPage() {
                     </div>
                   </div>
                   <span
-                    className={`text-xs font-bold ${
+                    className={`text-xs font-semibold ${
                       activeScenario.dealbreakers > 0 ? "text-[#F87171]" : "text-[#34D399]"
                     }`}
                   >
@@ -534,7 +521,7 @@ export default function LandingPage() {
                     className="flex items-center justify-between rounded-2xl bg-white/5 px-4 py-2.5 text-xs"
                   >
                     <span className="text-white/85">{d.label}</span>
-                    <span className={`font-bold tabular-nums ${d.tone}`}>
+                    <span className={`font-semibold tabular-nums ${d.tone}`}>
                       {d.state} {d.pct !== null ? `· ${d.pct}%` : ""}
                     </span>
                   </div>
@@ -553,8 +540,8 @@ export default function LandingPage() {
           <Lock className="w-6 h-6 text-[#1B4BFF]" />
           <h3 className="font-display font-bold text-base">Confidentialité maîtrisée</h3>
           <p className="text-xs text-[#666B75] leading-relaxed">
-            Les préférences intimes sont chiffrées en AES-256-GCM, privées par défaut, et jamais
-            interprétées comme un consentement.
+            Les préférences intimes sont chiffrées en AES-256-GCM, privées par défaut et jamais
+            assimilées à un consentement.
           </p>
         </div>
         <div className="rounded-[28px] border border-[#E3E6EC] p-7 space-y-3">
@@ -562,7 +549,7 @@ export default function LandingPage() {
           <h3 className="font-display font-bold text-base">Zéro humiliation, zéro notation</h3>
           <p className="text-xs text-[#666B75] leading-relaxed">
             La provocation vise les faux-semblants, jamais la valeur des personnes. Aucun classement
-            public des corps.
+            public des physiques.
           </p>
         </div>
         <div className="rounded-[28px] border border-[#E3E6EC] p-7 space-y-3">
@@ -570,7 +557,7 @@ export default function LandingPage() {
           <h3 className="font-display font-bold text-base">Déclaré ≠ Vérifié</h3>
           <p className="text-xs text-[#666B75] leading-relaxed">
             Une donnée déclarée n&apos;est jamais affichée comme vérifiée. Export et suppression
-            RGPD en 1 clic.
+            RGPD accessibles en un clic.
           </p>
         </div>
       </section>
@@ -579,11 +566,11 @@ export default function LandingPage() {
       <section id="offres" className="bg-[#111111] text-white py-20">
         <div className="max-w-6xl mx-auto px-4 space-y-12">
           <div className="max-w-2xl space-y-3">
-            <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#60A5FA]">
-              Tu veux du NO BLUFF ? Bienvenue.
+            <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#60A5FA]">
+              Tu veux du concret ? Bienvenue.
             </div>
             <h2 className="font-editorial text-3xl md:text-4xl font-medium">
-              Utilisable gratuitement. Premium & Gold pour filtrer sans détour.
+              Gratuit pour rencontrer. Premium & Gold pour filtrer plus finement.
             </h2>
           </div>
 
@@ -654,9 +641,9 @@ export default function LandingPage() {
 
                 <Link
                   href="/rejoindre"
-                  className="block text-center py-3 rounded-full text-xs font-bold bg-white text-[#111111] hover:bg-white/90 transition-colors"
+                  className="block text-center py-3 rounded-full text-xs font-semibold bg-white text-[#111111] hover:bg-white/90 transition-colors"
                 >
-                  CRÉER MON PROFIL
+                  Créer mon profil
                 </Link>
               </div>
             ))}
@@ -664,10 +651,10 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 7. FAQ & Call to Action Final */}
-      <section id="faq" className="max-w-6xl mx-auto px-4 py-20 grid grid-cols-1 lg:grid-cols-2 gap-12">
-        <div className="space-y-4">
-          <h2 className="font-editorial text-3xl font-medium">NO BLUFF — FAQ</h2>
+      {/* 7. FAQ & Tag Photo Scannable + Liste d'attente */}
+      <section id="faq" className="max-w-6xl mx-auto px-4 py-20 grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <div className="lg:col-span-6 space-y-4">
+          <h2 className="font-editorial text-3xl font-medium">Questions directes</h2>
           <div className="space-y-2.5">
             {FAQS.map((item, idx) => {
               const open = openFaq === idx;
@@ -694,18 +681,31 @@ export default function LandingPage() {
           </div>
         </div>
 
-        <div className="rounded-[28px] bg-[#111111] text-white p-7 md:p-9 space-y-5 self-start">
-          <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#60A5FA]">
-            NO BLUFF. Tes critères. Tes choix. Ta liberté.
+        <div className="lg:col-span-6 rounded-[32px] bg-[#111111] text-white p-7 md:p-9 space-y-6 self-start">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <div className="space-y-2">
+              <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#60A5FA]">
+                Tes critères. Tes choix. Ta liberté.
+              </div>
+              <h3 className="font-editorial text-3xl font-medium leading-tight">
+                Passe sur mobile en un coup d&apos;œil.
+              </h3>
+              <p className="text-xs text-white/70 leading-relaxed">
+                Flashe ce tag avec l&apos;appareil photo de ton téléphone pour ouvrir directement
+                No Bluff, ou inscris ton e-mail pour les sorties App Store et Google Play.
+              </p>
+            </div>
+            <div className="shrink-0 self-center">
+              <QrCodeTag
+                dark
+                size={132}
+                label="Tag mobile"
+                sublabel="Scannez-moi"
+              />
+            </div>
           </div>
-          <h3 className="font-editorial text-3xl font-medium">
-            Rejoins les premières personnes qui veulent remettre les choses à plat.
-          </h3>
-          <p className="text-xs text-white/70 leading-relaxed">
-            Accède tout de suite à l&apos;application web mobile ou inscris-toi pour les sorties
-            iOS / Android dans ta ville.
-          </p>
-          <form onSubmit={submitWaitlist} className="space-y-3">
+
+          <form onSubmit={submitWaitlist} className="space-y-3 pt-2 border-t border-white/10">
             <input
               type="email"
               required
@@ -725,15 +725,15 @@ export default function LandingPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex-1 rounded-full bg-[#1B4BFF] text-white py-3.5 px-5 text-sm font-bold hover:bg-[#103BE0] transition-colors cursor-pointer"
+                className="flex-1 rounded-full bg-[#1B4BFF] text-white py-3.5 px-5 text-sm font-semibold hover:bg-[#103BE0] transition-colors cursor-pointer"
               >
                 {submitting ? "Enregistrement..." : "M'avertir sur iOS / Android"}
               </button>
               <Link
                 href="/rejoindre"
-                className="rounded-full bg-white text-[#111111] py-3.5 px-5 text-sm font-bold hover:bg-white/90 transition-colors"
+                className="rounded-full bg-white text-[#111111] py-3.5 px-5 text-sm font-semibold hover:bg-white/90 transition-colors"
               >
-                REJOINDRE L&apos;APPLICATION
+                Rejoindre l&apos;app →
               </Link>
             </div>
           </form>
@@ -750,7 +750,7 @@ export default function LandingPage() {
               Tes critères
             </a>
             <a href="#campagnes" className="hover:text-white">
-              Physique & Argent
+              Sans détour
             </a>
             <a href="#offres" className="hover:text-white">
               Offres
@@ -762,7 +762,7 @@ export default function LandingPage() {
         </div>
       </footer>
 
-      {/* Download / Mobile Access Modal */}
+      {/* Modal Tag Photo & Téléchargement */}
       {showDownloadModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="w-full max-w-md rounded-[32px] bg-white p-7 space-y-5 border border-[#E3E6EC]">
@@ -777,44 +777,29 @@ export default function LandingPage() {
               </button>
             </div>
 
-            <div className="space-y-2">
+            <div className="text-center space-y-2">
               <h3 className="font-display text-xl font-extrabold">
-                NO BLUFF sur mobile (iOS / Android / Web)
+                Photographiez pour ouvrir sur mobile
               </h3>
               <p className="text-xs text-[#666B75] leading-relaxed">
-                L&apos;application est prête dès maintenant sur mobile via la Web App installable, et
-                les builds natifs App Store & Google Play arrivent en phase bêta locale.
+                Pointez l&apos;appareil photo de votre téléphone vers ce tag pour lancer No Bluff
+                directement.
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <a
-                href="#faq"
-                onClick={() => setShowDownloadModal(false)}
-                className="rounded-2xl bg-[#F5F6F8] p-4 text-center hover:bg-[#EEF2FF] transition-colors"
-              >
-                <div className="text-xs font-bold text-[#111111]">App Store (iOS)</div>
-                <div className="text-[11px] text-[#1B4BFF] font-semibold mt-0.5">
-                  Rejoindre la bêta →
-                </div>
-              </a>
-              <a
-                href="#faq"
-                onClick={() => setShowDownloadModal(false)}
-                className="rounded-2xl bg-[#F5F6F8] p-4 text-center hover:bg-[#EEF2FF] transition-colors"
-              >
-                <div className="text-xs font-bold text-[#111111]">Google Play</div>
-                <div className="text-[11px] text-[#1B4BFF] font-semibold mt-0.5">
-                  Rejoindre la bêta →
-                </div>
-              </a>
+            <div className="flex justify-center">
+              <QrCodeTag
+                size={196}
+                label="Tag officiel No Bluff"
+                sublabel="https://no-bluff.vercel.app/rejoindre"
+              />
             </div>
 
             <Link
               href="/rejoindre"
-              className="block w-full text-center rounded-full bg-[#1B4BFF] text-white py-3.5 text-sm font-bold hover:bg-[#103BE0]"
+              className="block w-full text-center rounded-full bg-[#1B4BFF] text-white py-3.5 text-sm font-semibold hover:bg-[#103BE0]"
             >
-              Ouvrir l&apos;application maintenant →
+              Ouvrir sur cet appareil →
             </Link>
           </div>
         </div>

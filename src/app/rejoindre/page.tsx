@@ -33,18 +33,18 @@ function RejoindreContent() {
 
   const conceptScreens = [
     {
-      kicker: "Écran 1 · Ce que tu es",
-      title: "CE QUE TU ES.",
-      body: "Présente-toi comme tu es. Ton physique, ton mode de vie, tes projets, ta personnalité. À toi de choisir ce que tu souhaites partager.",
+      kicker: "Étape 1 · Ce que tu es",
+      title: "Ce que tu es.",
+      body: "Présente-toi sans filtre : ton physique, ton rythme de vie, tes projets et ce qui compte pour toi. Tu choisis ce que tu montres.",
     },
     {
-      kicker: "Écran 2 · Ce que tu veux",
-      title: "CE QUE TU VEUX.",
-      body: "Taille, silhouette, mode de vie, situation professionnelle, intentions, valeurs... Définis tes préférences sans tourner autour du pot.",
+      kicker: "Étape 2 · Ce que tu veux",
+      title: "Ce que tu veux.",
+      body: "Taille, silhouette, situation, intentions, valeurs : exprime tes critères clairement, sans tourner autour du pot.",
     },
     {
-      kicker: "Écran 3 · Réciprocité",
-      title: "CE QUI VOUS CORRESPOND.",
+      kicker: "Étape 3 · Réciprocité",
+      title: "Ce qui vous correspond.",
       body: "Tes attentes comptent. Les siennes aussi. Découvre des profils compatibles dans les deux sens.",
     },
   ];
@@ -139,7 +139,7 @@ function RejoindreContent() {
       </div>
 
       <div className="max-w-xl mx-auto w-full text-center text-[11px] text-white/50 pt-8">
-        NO BLUFF · ON ARRÊTE DE FAIRE SEMBLANT · CARTE SUR TABLE
+        No Bluff · On arrête de faire semblant · Carte sur table
       </div>
     </div>
   );

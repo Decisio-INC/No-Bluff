@@ -132,10 +132,10 @@ export default function MessagesPage() {
       <div className="space-y-4">
         <div>
           <h1 className="font-display text-2xl font-extrabold">
-            LES BONS ÉCHANGES COMMENCENT PAR UNE BONNE CONVERSATION.
+            Les bons échanges commencent sans détour.
           </h1>
           <p className="text-xs text-[#666B75]">
-            C&apos;est réciproque. Échanges uniquement entre profils qui ont choisi de se découvrir.
+            C&apos;est réciproque. Vous avez choisi de vous découvrir — à vous de jouer.
           </p>
         </div>
 
