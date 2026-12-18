@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Carte arrière (Transparence / Réciprocité) -->
+  <rect x="6" y="10" width="38" height="46" rx="8" fill="#292929" stroke="#D9C6AC" stroke-width="2.5"/>
+  <!-- Carte avant posée sur table -->
+  <rect x="20" y="8" width="38" height="46" rx="8" fill="#151515" stroke="#F8F7F4" stroke-width="2.5"/>
+  <!-- Ligne de coupe / Carte sur table + point d'alignement réciproque -->
+  <path d="M27 42L51 18" stroke="#F16C4B" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="31" cy="21" r="4" fill="#F8F7F4"/>
+  <circle cx="47" cy="39" r="4" fill="#D9C6AC"/>
+</svg>

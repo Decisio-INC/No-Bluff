@@ -1,0 +1,32 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      POSTGRES_DATABASE_URL: postgresql://nobluff:change_me_in_prod@postgres:5432/nobluff
+      AUTH_SECRET: ${AUTH_SECRET}
+      INTIMACY_ENCRYPTION_KEY: ${INTIMACY_ENCRYPTION_KEY}
+      AI_ROUTER_BASE_URL: http://litellm:4000/v1
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
+    depends_on:
+      - postgres
+      - redis
+
+  postgres:
+    image: postgis/postgis:16-3.4-alpine
+    environment:
+      POSTGRES_DB: nobluff
+      POSTGRES_USER: nobluff
+      POSTGRES_PASSWORD: change_me_in_prod
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/migrations:/docker-entrypoint-initdb.d:ro
+
+  redis:
+    image: redis:7-alpine
+
+volumes:
+  pgdata:
