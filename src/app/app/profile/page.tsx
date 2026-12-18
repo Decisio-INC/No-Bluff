@@ -169,10 +169,12 @@ export default function ProfilePage() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="font-display text-2xl font-extrabold">Mon Profil & Mes Critères</h1>
+            <h1 className="font-display text-2xl font-extrabold">
+              TON PROFIL PREND FORME.
+            </h1>
             <p className="text-xs text-[#666B75]">
-              Complétude : <strong className="text-[#111111] tabular-nums">{completeness}%</strong> ·
-              Chaque module est facultatif et contrôlable.
+              Complété à <strong className="text-[#111111] tabular-nums">{completeness}%</strong> ·
+              Plus tu renseignes d&apos;informations, plus les compatibilités sont pertinentes.
             </p>
           </div>
           <div className="w-52 h-2.5 rounded-full bg-[#ECEEF2] overflow-hidden">
@@ -357,7 +359,13 @@ export default function ProfilePage() {
           )}
 
           {tab === "physical" && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-4">
+              <div className="text-xs text-[#666B75]">
+                <strong className="text-[#111111]">Carte sur table : parlons physique.</strong> Si
+                certaines caractéristiques comptent dans tes rencontres, tu peux les renseigner ici.
+                Aucune réponse n&apos;est obligatoire.
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-semibold mb-1.5">Taille (cm · facultatif)</label>
                 <input
@@ -432,13 +440,15 @@ export default function ProfilePage() {
                 </select>
               </div>
             </div>
+            </div>
           )}
 
           {tab === "profin" && (
             <div className="space-y-4">
               <p className="text-xs text-[#666B75]">
-                Les données financières sont facultatives, clairement identifiées comme déclaratives
-                et privées par défaut.
+                <strong className="text-[#111111]">On peut aussi parler d&apos;argent.</strong>{" "}
+                Revenus, stabilité, profession : tu choisis ce que tu renseignes et partages. Une
+                information déclarée n&apos;est pas une information vérifiée.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -581,6 +591,16 @@ export default function ProfilePage() {
 
           {tab === "criteria" && (
             <div className="space-y-4">
+              <div className="rounded-2xl bg-[#EEF2FF] p-4 text-xs text-[#111111] space-y-1">
+                <div className="font-extrabold uppercase tracking-wider text-[#1B4BFF]">
+                  Maintenant, parlons de ce que tu recherches.
+                </div>
+                <p className="text-[#2E3138]">
+                  Tu as le droit de savoir ce qui te plaît. Et tu as le droit de le dire. Tes
+                  préférences ne sont pas des obligations pour les autres : chacun garde le contrôle
+                  de ses informations et de ses choix.
+                </p>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs font-semibold mb-1.5">Âge min</label>
@@ -658,7 +678,7 @@ export default function ProfilePage() {
 
               <div className="pt-3 border-t border-[#E3E6EC] space-y-2.5">
                 <div className="text-xs font-bold uppercase tracking-wider text-[#666B75]">
-                  Importance & Dealbreakers (critères éliminatoires mutuels)
+                  Tes non-négociables (un dealbreaker ne remplace jamais le consentement)
                 </div>
                 {[
                   { key: "primaryGoal", dim: "intentions", label: "Intention relationnelle" },
@@ -678,10 +698,10 @@ export default function ProfilePage() {
                       className="rounded-xl border border-[#E3E6EC] bg-white px-3 py-1.5 text-xs font-semibold"
                     >
                       <option value="NONE">Sans préférence</option>
-                      <option value="WISHED">Souhaité</option>
+                      <option value="WISHED">J&apos;aime bien</option>
                       <option value="PREFERRED">Préféré</option>
                       <option value="IMPORTANT">Important</option>
-                      <option value="DEALBREAKER">Indispensable (Dealbreaker)</option>
+                      <option value="DEALBREAKER">Indispensable (Non-négociable)</option>
                     </select>
                   </div>
                 ))}

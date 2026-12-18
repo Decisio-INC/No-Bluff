@@ -138,17 +138,17 @@ export async function generateIcebreakers(params: {
 
   if (params.visiblePromptQuestion && params.visiblePromptAnswer) {
     deterministic.push(
-      `Ta réponse sur « ${params.visiblePromptQuestion} » m'a interpellé : qu'est-ce qui t'a amené à voir les choses ainsi ?`
+      `Ce point de ton profil (« ${params.visiblePromptQuestion} ») m'a interpellé : qu'est-ce qui te tient le plus à cœur là-dedans ?`
     );
   }
   if (params.visibleInterests && params.visibleInterests.length > 0) {
     deterministic.push(
-      `J'ai vu que tu t'intéresses à ${params.visibleInterests[0]} — c'est une passion récente ou de longue date ?`
+      `J'aimerais en savoir plus sur ${params.visibleInterests[0]} — je crois qu'on a un sujet à creuser.`
     );
   }
   if (params.sharedGoal) {
     deterministic.push(
-      `On semble alignés sur nos attentes relationnelles : à quoi ressemble une semaine équilibrée pour toi en ce moment ?`
+      `On semble avoir le même projet de vie : à quoi ressemble un quotidien qui te correspond vraiment ?`
     );
   }
   while (deterministic.length < 3) {

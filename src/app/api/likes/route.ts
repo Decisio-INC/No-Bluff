@@ -213,7 +213,7 @@ export async function POST(req: Request) {
 
     db.prepare(
       `INSERT INTO notifications (id, user_id, type, title, body, link_url, created_at)
-       VALUES (?, ?, 'MATCH', 'Nouveau match réciproque', 'C''est réciproque. À vous de jouer.', '/app/messages', ?)`
+       VALUES (?, ?, 'MATCH', 'C''est réciproque. À vous de jouer.', 'Vous avez choisi de vous découvrir. La conversation commence.', '/app/messages', ?)`
     ).run(generateId("ntf"), receiverId, now);
 
     return NextResponse.json({ ok: true, matched: true, matchId, conversationId: convId, mutualScore });
@@ -226,8 +226,8 @@ export async function POST(req: Request) {
     generateId("ntf"),
     receiverId,
     isSuperLike ? "COUP_DE_COEUR" : "LIKE",
-    isSuperLike ? "Coup de cœur reçu" : "Nouvel intérêt reçu",
-    "Un profil compatible a réagi à votre fiche.",
+    isSuperLike ? "Tu veux te faire remarquer ? Coup de cœur reçu." : "Nouveau like",
+    "Quelqu'un s'intéresse à ton profil.",
     now
   );
 
@@ -280,7 +280,7 @@ export async function PATCH(req: Request) {
 
     db.prepare(
       `INSERT INTO notifications (id, user_id, type, title, body, link_url, created_at)
-       VALUES (?, ?, 'MATCH', 'Nouveau match réciproque', 'C''est réciproque. À vous de jouer.', '/app/messages', ?)`
+       VALUES (?, ?, 'MATCH', 'C''est réciproque. À vous de jouer.', 'Vous avez choisi de vous découvrir.', '/app/messages', ?)`
     ).run(generateId("ntf"), like.sender_id, now);
 
     return NextResponse.json({ ok: true, matched: true, matchId, conversationId: convId, mutualScore });

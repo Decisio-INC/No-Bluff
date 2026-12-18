@@ -143,11 +143,10 @@ export default function SettingsPage() {
     <AppShell>
       <div className="space-y-6">
         <div>
-          <h1 className="font-display text-2xl font-extrabold">
-            Sécurité, Confidentialité & Offres
-          </h1>
+          <h1 className="font-display text-2xl font-extrabold">TON PROFIL. TES RÈGLES.</h1>
           <p className="text-xs text-[#666B75]">
-            Contrôle RGPD complet, vérifications d&apos;identité et gestion de votre formule.
+            NO BLUFF ne veut pas dire tout dévoiler. Tu décides de ce qui est visible, vérifié ou
+            strictement privé.
           </p>
         </div>
 

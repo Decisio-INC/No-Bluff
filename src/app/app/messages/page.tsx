@@ -131,9 +131,11 @@ export default function MessagesPage() {
     <AppShell>
       <div className="space-y-4">
         <div>
-          <h1 className="font-display text-2xl font-extrabold">Messages</h1>
+          <h1 className="font-display text-2xl font-extrabold">
+            LES BONS ÉCHANGES COMMENCENT PAR UNE BONNE CONVERSATION.
+          </h1>
           <p className="text-xs text-[#666B75]">
-            Échanges uniquement entre matchs réciproques. Modération active et blocage immédiat.
+            C&apos;est réciproque. Échanges uniquement entre profils qui ont choisi de se découvrir.
           </p>
         </div>
 
@@ -144,7 +146,8 @@ export default function MessagesPage() {
             </div>
             {matches.length === 0 ? (
               <p className="text-xs text-[#666B75] px-2 py-4">
-                Aucun match actif pour l&apos;instant.
+                Pas encore de réciprocité. Les bonnes correspondances prennent parfois un peu de
+                temps.
               </p>
             ) : (
               matches.map((m) => (

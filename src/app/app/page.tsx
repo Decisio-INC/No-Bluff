@@ -169,9 +169,10 @@ export default function DiscoverPage() {
         {/* Header bar */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="font-display text-2xl font-extrabold">Découvrir</h1>
+            <h1 className="font-display text-2xl font-extrabold">À TOI DE VOIR.</h1>
             <p className="text-xs text-[#666B75]">
-              Classés selon votre compatibilité réciproque A ↔ B et vos dealbreakers.
+              Des profils. Des attentes. Des possibilités — classées selon votre compatibilité
+              réciproque.
             </p>
           </div>
 
@@ -260,7 +261,7 @@ export default function DiscoverPage() {
           <section className="space-y-2.5">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#666B75]">
               <Sparkles className="w-3.5 h-3.5 text-[#1B4BFF]" />
-              <span>Compatibilités remarquables</span>
+              <span>Ça vaut le coup de regarder</span>
             </div>
             <div className="flex gap-3 overflow-x-auto pb-1">
               {standouts.map((s) => (
@@ -302,11 +303,11 @@ export default function DiscoverPage() {
         ) : !current ? (
           <div className="rounded-[28px] bg-[#F5F6F8] p-12 text-center space-y-4">
             <h2 className="font-display text-xl font-extrabold">
-              Aucun nouveau profil dans ces critères
+              On a fait le tour pour le moment.
             </h2>
             <p className="text-xs text-[#666B75] max-w-md mx-auto">
-              Tous les profils compatibles ont été consultés, ou vos dealbreakers actuels filtrent
-              les profils restants.
+              Élargis un peu tes critères ou reviens plus tard pour découvrir de nouveaux profils
+              compatibles.
             </p>
             <div className="flex justify-center gap-2 pt-1">
               {canUndo && (
@@ -403,7 +404,7 @@ export default function DiscoverPage() {
                     className="flex items-center justify-center gap-1.5 py-3.5 rounded-full bg-[#111111] text-white hover:bg-[#2E3138] text-xs font-bold cursor-pointer transition-colors"
                   >
                     <Heart className="w-4 h-4 text-[#60A5FA]" />
-                    <span>Liker</span>
+                    <span>Ça m&apos;intéresse</span>
                   </button>
                   <button
                     type="button"
@@ -460,7 +461,11 @@ export default function DiscoverPage() {
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F5F6F8] px-3.5 py-2 text-xs font-semibold text-[#111111]">
                       {current.profession}
                       <span className="text-[10px] text-[#666B75]">
-                        ({current.verifications.professional === "VERIFIED" ? "Vérifié" : "Déclaré"})
+                        (
+                        {current.verifications.professional === "VERIFIED"
+                          ? "Information vérifiée"
+                          : "Information déclarée"}
+                        )
                       </span>
                     </span>
                   )}

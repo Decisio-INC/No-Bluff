@@ -131,10 +131,14 @@ export default function AuthPage() {
           <div className="space-y-3">
             <NoBluffLogo size="md" showTagline />
             <h1 className="font-display text-2xl font-extrabold">
-              {mode === "login" ? "Connexion" : "Créer un compte (18+)"}
+              {mode === "login"
+                ? "Content de te revoir."
+                : "Bienvenue sur NO BLUFF."}
             </h1>
-            <p className="text-xs text-[#666B75]">
-              Ce que tu es. Ce que tu veux. Sans détour.
+            <p className="text-xs text-[#666B75] leading-relaxed">
+              {mode === "login"
+                ? "Tes critères. Tes envies. Tes attentes. Sur la table."
+                : "Ici, pas besoin de jouer un rôle. Tu as des critères et tu sais ce que tu recherches ? C'est précisément pour ça qu'on est là."}
             </p>
           </div>
 
@@ -149,7 +153,7 @@ export default function AuthPage() {
                 mode === "login" ? "bg-[#111111] text-white" : "text-[#666B75]"
               }`}
             >
-              Se connecter
+              J&apos;ai déjà un compte
             </button>
             <button
               type="button"
@@ -161,7 +165,7 @@ export default function AuthPage() {
                 mode === "register" ? "bg-[#111111] text-white" : "text-[#666B75]"
               }`}
             >
-              Créer un compte
+              Je commence
             </button>
           </div>
 

@@ -137,7 +137,7 @@ export async function POST(req: Request) {
 
   db.prepare(
     `INSERT INTO notifications (id, user_id, type, title, body, link_url, created_at)
-     VALUES (?, ?, 'MESSAGE', 'Nouveau message', 'Vous avez reçu un nouveau message.', '/app/messages', ?)`
+     VALUES (?, ?, 'MESSAGE', 'Nouveau message', 'Tu as reçu un message.', '/app/messages', ?)`
   ).run(generateId("ntf"), auth.partnerId, now);
 
   const created = db.prepare("SELECT * FROM messages WHERE id = ?").get(msgId);

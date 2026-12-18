@@ -36,7 +36,7 @@ export function CompatibilityCard({ compatibility, compact = false }: Compatibil
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
           <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#666B75]">
-            Indice de compatibilité réciproque
+            Vous avez des points communs
           </div>
           <div className="flex items-center gap-3">
             <span className={`font-display text-4xl font-extrabold tabular-nums ${scoreTone}`}>
@@ -111,10 +111,10 @@ export function CompatibilityCard({ compatibility, compact = false }: Compatibil
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#E3E6EC] text-[11px] text-[#666B75]">
             <span>
-              {compatibility.satisfiedCriteriaCount} critère(s) vérifié(s) ·{" "}
-              {compatibility.unknownCriteriaCount} à clarifier (non pénalisants)
+              Ce qui correspond : {compatibility.satisfiedCriteriaCount} critère(s) · À clarifier :{" "}
+              {compatibility.unknownCriteriaCount} critère(s) non renseigné(s)
             </span>
-            <span>Mesure d&apos;alignement factuelle, sans promesse.</span>
+            <span>Un score de compatibilité n&apos;est pas une promesse amoureuse.</span>
           </div>
         </>
       )}

@@ -70,9 +70,11 @@ export default function LikesPage() {
     <AppShell>
       <div className="space-y-6">
         <div>
-          <h1 className="font-display text-2xl font-extrabold">Likes reçus & envoyés</h1>
+          <h1 className="font-display text-2xl font-extrabold">
+            QUELQU&apos;UN A REMARQUÉ TON PROFIL.
+          </h1>
           <p className="text-xs text-[#666B75]">
-            Chaque intérêt affiche la cible exacte, le message et votre compatibilité A ↔ B.
+            Une personne s&apos;intéresse à toi. À toi de voir si l&apos;intérêt est réciproque.
           </p>
         </div>
 
@@ -129,14 +131,14 @@ export default function LikesPage() {
                       onClick={() => respond(item.likeId, "DECLINE")}
                       className="inline-flex items-center gap-1 px-4 py-2.5 rounded-full bg-[#F5F6F8] text-xs font-bold cursor-pointer"
                     >
-                      <X className="w-4 h-4" /> Refuser
+                      <X className="w-4 h-4" /> Passer
                     </button>
                     <button
                       type="button"
                       onClick={() => respond(item.likeId, "ACCEPT")}
                       className="inline-flex items-center gap-1 px-5 py-2.5 rounded-full bg-[#1B4BFF] text-white text-xs font-bold cursor-pointer"
                     >
-                      <Check className="w-4 h-4" /> Accepter
+                      <Check className="w-4 h-4" /> Répondre
                     </button>
                   </div>
                 </div>
