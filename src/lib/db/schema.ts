@@ -465,6 +465,17 @@ CREATE TABLE IF NOT EXISTS waitlist_entries (
   email TEXT NOT NULL UNIQUE,
   city TEXT,
   age_range TEXT,
+  utm_source TEXT,
+  utm_campaign TEXT,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS analytics_events (
+  id TEXT PRIMARY KEY,
+  event_name TEXT NOT NULL,
+  path TEXT NOT NULL,
+  utm_source TEXT,
+  utm_campaign TEXT,
   created_at TEXT NOT NULL
 );
 
@@ -474,6 +485,7 @@ CREATE INDEX IF NOT EXISTS idx_messages_conv ON messages(conversation_id, create
 CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, is_read);
 CREATE INDEX IF NOT EXISTS idx_reports_status ON reports(status, priority);
 CREATE INDEX IF NOT EXISTS idx_rec_events_user ON recommendation_events(user_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_analytics_event ON analytics_events(event_name, created_at);
 `;
 
 export function getDb(customPath?: string): DatabaseSync {
@@ -483,7 +495,7 @@ export function getDb(customPath?: string): DatabaseSync {
 
   const targetPath = customPath || process.env.DATABASE_FILE || defaultPath;
 
-  if (dbInstance && initializedPath === targetPath) {
+  if (dbInstance && (initializedPath === targetPath || (initializedPath === ":memory:" && !customPath))) {
     return dbInstance;
   }
 
@@ -496,6 +508,14 @@ export function getDb(customPath?: string): DatabaseSync {
 
   const db = new DatabaseSync(targetPath);
   db.exec(SCHEMA_SQL);
+  // Safe additive column migration for existing local SQLite files
+  for (const col of ["utm_source", "utm_campaign"]) {
+    try {
+      db.exec(`ALTER TABLE waitlist_entries ADD COLUMN ${col} TEXT`);
+    } catch {
+      // Column already exists
+    }
+  }
   dbInstance = db;
   initializedPath = targetPath;
   return db;

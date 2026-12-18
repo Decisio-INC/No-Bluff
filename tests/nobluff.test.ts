@@ -3,6 +3,10 @@ import { DatabaseSync } from "node:sqlite";
 import QRCode from "qrcode";
 import { describe, expect, it } from "vitest";
 import { verifyStripeWebhookSignature } from "@/app/api/billing/webhook/route";
+import { GET as getHealth } from "@/app/api/health/route";
+import { POST as postWaitlist } from "@/app/api/waitlist/route";
+import robots from "@/app/robots";
+import sitemap from "@/app/sitemap";
 import { moderateUserText } from "@/lib/ai/router";
 import {
   buildPublicProfileCard,
@@ -21,6 +25,7 @@ import {
   verifySignedToken,
   signToken,
 } from "@/lib/security/crypto";
+import { checkRateLimit, clearRateLimitsForTests } from "@/lib/security/rate-limit";
 
 function makePerson(overrides: Partial<MatchablePerson> = {}): MatchablePerson {
   return {
@@ -251,5 +256,73 @@ describe("NO BLUFF — Sécurité, Persistance SQLite, Confidentialité & Modér
     });
     expect(qr.modules.size).toBeGreaterThanOrEqual(21);
     expect(qr.modules.data.some((v) => Boolean(v))).toBe(true);
+  });
+
+  it("applique le rate-limiting serveur et nettoie la fenêtre", () => {
+    clearRateLimitsForTests();
+    const key = "test:ip-1";
+    expect(checkRateLimit(key, 2, 60_000).allowed).toBe(true);
+    expect(checkRateLimit(key, 2, 60_000).allowed).toBe(true);
+    const blocked = checkRateLimit(key, 2, 60_000);
+    expect(blocked.allowed).toBe(false);
+    expect(blocked.remaining).toBe(0);
+    clearRateLimitsForTests();
+    expect(checkRateLimit(key, 2, 60_000).allowed).toBe(true);
+  });
+
+  it("expose robots.txt et sitemap.xml conformes en protégeant /app, /api et /auth", () => {
+    const r = robots();
+    const rules = Array.isArray(r.rules) ? r.rules[0] : r.rules;
+    expect(rules.disallow).toEqual(expect.arrayContaining(["/app/", "/api/", "/auth"]));
+    expect(rules.allow).toEqual(
+      expect.arrayContaining(["/", "/rejoindre", "/confidentialite", "/cgu", "/mentions-legales"])
+    );
+
+    const urls = sitemap().map((entry) => entry.url);
+    expect(urls.some((u) => u.endsWith("/confidentialite"))).toBe(true);
+    expect(urls.some((u) => u.includes("/app"))).toBe(false);
+  });
+
+  it("filtre les bots via honeypot sur /api/waitlist et expose /api/health", async () => {
+    clearRateLimitsForTests();
+    const db = new DatabaseSync(":memory:");
+    resetDbForTests(db);
+    ensureSeeded(db);
+
+    const botReq = new Request("http://localhost:3000/api/waitlist", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-forwarded-for": "10.0.0.5" },
+      body: JSON.stringify({ email: "bot@spam.invalid", city: "Paris", website: "http://spam.tld" }),
+    });
+    const botRes = await postWaitlist(botReq);
+    expect(botRes.status).toBe(200);
+    const botCount = db
+      .prepare("SELECT COUNT(*) as c FROM waitlist_entries WHERE email = ?")
+      .get("bot@spam.invalid") as { c: number };
+    expect(botCount.c).toBe(0);
+
+    const humanReq = new Request("http://localhost:3000/api/waitlist", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-forwarded-for": "10.0.0.6" },
+      body: JSON.stringify({
+        email: "claire@example.fr",
+        city: "Lyon",
+        utmSource: "qr_tag",
+        utmCampaign: "launch_fr",
+      }),
+    });
+    const humanRes = await postWaitlist(humanReq);
+    expect(humanRes.status).toBe(200);
+    const row = db
+      .prepare("SELECT utm_source, utm_campaign FROM waitlist_entries WHERE email = ?")
+      .get("claire@example.fr") as { utm_source: string; utm_campaign: string } | undefined;
+    expect(row?.utm_source).toBe("qr_tag");
+    expect(row?.utm_campaign).toBe("launch_fr");
+
+    const healthRes = await getHealth();
+    expect(healthRes.status).toBe(200);
+    const healthBody = (await healthRes.json()) as { status: string; service: string };
+    expect(healthBody.status).toBe("ok");
+    expect(healthBody.service).toBe("no-bluff");
   });
 });

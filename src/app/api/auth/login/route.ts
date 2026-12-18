@@ -4,6 +4,7 @@ import { createUserSession, SESSION_COOKIE_NAME } from "@/lib/auth/session";
 import { getDb } from "@/lib/db/schema";
 import { ensureSeeded } from "@/lib/db/seed";
 import { verifyPassword } from "@/lib/security/crypto";
+import { checkRateLimit } from "@/lib/security/rate-limit";
 
 const LoginSchema = z.object({
   email: z.string().email(),
@@ -12,6 +13,15 @@ const LoginSchema = z.object({
 
 export async function POST(req: Request) {
   try {
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+    const rl = checkRateLimit(`login:${ip}`, 15, 60_000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Trop de tentatives de connexion. Patiente une minute." },
+        { status: 429 }
+      );
+    }
+
     const body = await req.json();
     const parsed = LoginSchema.safeParse(body);
     if (!parsed.success) {

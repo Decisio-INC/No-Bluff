@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Manrope, Newsreader } from "next/font/google";
+import { CookieConsentBanner } from "@/components/CookieConsentBanner";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -21,10 +22,38 @@ const newsreader = Newsreader({
   style: ["normal", "italic"],
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") || "https://no-bluff.vercel.app";
+
 export const metadata: Metadata = {
-  title: "NO BLUFF — CARTE SUR TABLE. Les rencontres sans faux-semblants.",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "NO BLUFF — On arrête de faire semblant. Rencontres & compatibilité réciproque.",
+    template: "%s | NO BLUFF",
+  },
   description:
-    "L'application de rencontre où les attentes sont aussi claires que les profils. Transparence maîtrisée, préférences explicites et compatibilité réciproque.",
+    "L'application de rencontre qui assume vos critères sans faux-semblants. Attentes explicites, confidentialité maîtrisée (RGPD) et compatibilité réciproque A ↔ B.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    url: siteUrl,
+    siteName: "NO BLUFF",
+    title: "NO BLUFF — On arrête de faire semblant.",
+    description:
+      "Tes critères. Tes envies. Tes attentes. Sur la table. Découvre les profils compatibles dans les deux sens.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "NO BLUFF — On arrête de faire semblant.",
+    description:
+      "Carte sur table. L'application de rencontre fondée sur les attentes explicites et la compatibilité réciproque.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
   icons: {
     icon: "/logo-no-bluff.svg",
   },
@@ -40,7 +69,16 @@ export default function RootLayout({
       lang="fr"
       className={`${manrope.variable} ${inter.variable} ${newsreader.variable}`}
     >
-      <body className="min-h-screen bg-white text-[#111111]">{children}</body>
+      <body className="min-h-screen bg-white text-[#111111]">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-full focus:bg-[#1B4BFF] focus:text-white focus:text-xs focus:font-bold"
+        >
+          Aller au contenu principal
+        </a>
+        {children}
+        <CookieConsentBanner />
+      </body>
     </html>
   );
 }

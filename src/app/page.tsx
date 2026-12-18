@@ -1,10 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NoBluffLogo } from "@/components/NoBluffLogo";
 import { ParallaxLayer } from "@/components/ParallaxLayer";
 import { QrCodeTag } from "@/components/QrCodeTag";
+import { readUtmContext, trackConversionEvent } from "@/lib/analytics/client";
 import {
   ArrowRight,
   Check,
@@ -130,25 +132,83 @@ export default function LandingPage() {
 
   const [waitEmail, setWaitEmail] = useState("");
   const [waitCity, setWaitCity] = useState("Paris");
+  const [waitWebsite, setWaitWebsite] = useState("");
   const [waitStatus, setWaitStatus] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const activeScenario = INTERACTIVE_SCENARIOS[scenarioIdx];
   const activeSlide = CAMPAIGN_SLIDES[slideIdx];
 
+  useEffect(() => {
+    if (!showDownloadModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowDownloadModal(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showDownloadModal]);
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        name: "NO BLUFF",
+        url: "https://no-bluff.vercel.app",
+        logo: "https://no-bluff.vercel.app/opengraph-image",
+        sameAs: [],
+      },
+      {
+        "@type": "SoftwareApplication",
+        name: "NO BLUFF",
+        applicationCategory: "SocialNetworkingApplication",
+        operatingSystem: "Web, iOS, Android",
+        url: "https://no-bluff.vercel.app",
+        description:
+          "Application de rencontre à transparence radicale et compatibilité réciproque sur 8 dimensions.",
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "EUR",
+        },
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: FAQS.map((item) => ({
+          "@type": "Question",
+          name: item.q,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.a,
+          },
+        })),
+      },
+    ],
+  };
+
   async function submitWaitlist(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);
     setWaitStatus(null);
+    const utm = readUtmContext();
     try {
       const res = await fetch("/api/waitlist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: waitEmail, city: waitCity }),
+        body: JSON.stringify({
+          email: waitEmail,
+          city: waitCity,
+          utmSource: utm.utmSource,
+          utmCampaign: utm.utmCampaign,
+          website: waitWebsite,
+        }),
       });
       const data = await res.json();
       setWaitStatus(data.message || data.error || "Enregistré.");
-      if (res.ok) setWaitEmail("");
+      if (res.ok) {
+        setWaitEmail("");
+        trackConversionEvent("waitlist_submit", "/");
+      }
     } catch {
       setWaitStatus("Erreur réseau.");
     } finally {
@@ -158,6 +218,10 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-white text-[#111111]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* Sticky Top Header */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[#E3E6EC]">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
@@ -184,7 +248,10 @@ export default function LandingPage() {
           <div className="flex items-center gap-2.5">
             <button
               type="button"
-              onClick={() => setShowDownloadModal(true)}
+              onClick={() => {
+                setShowDownloadModal(true);
+                trackConversionEvent("qr_modal_open", "/");
+              }}
               className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F5F6F8] hover:bg-[#ECEEF2] text-[#111111] text-xs font-semibold transition-colors cursor-pointer"
             >
               <QrCode className="w-3.5 h-3.5 text-[#1B4BFF]" />
@@ -192,6 +259,7 @@ export default function LandingPage() {
             </button>
             <Link
               href="/rejoindre"
+              onClick={() => trackConversionEvent("landing_cta_click", "/")}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1B4BFF] text-white text-xs sm:text-sm font-semibold hover:bg-[#103BE0] transition-colors"
             >
               <span>Rejoindre</span>
@@ -201,13 +269,17 @@ export default function LandingPage() {
         </div>
       </header>
 
+      <main id="main-content">
       {/* 1. Hero — Editorial Punch + Parallaxe + Tag Mobile Scannable */}
       <section className="relative min-h-[86vh] flex items-end overflow-hidden bg-[#111111]">
         <ParallaxLayer speed={-0.18} className="absolute inset-0 -top-12 -bottom-12">
-          <img
+          <Image
             src="/images/hero-terrace.jpg"
             alt="Rencontre directe autour d'un café à Paris"
-            className="w-full h-full object-cover object-center opacity-80"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center opacity-80"
           />
         </ParallaxLayer>
         <div className="absolute inset-0 bg-gradient-to-t from-[#111111] via-[#111111]/60 to-black/30" />
@@ -309,9 +381,12 @@ export default function LandingPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-5 overflow-hidden rounded-[32px] bg-[#F5F6F8]">
             <ParallaxLayer speed={-0.1}>
-              <img
+              <Image
                 src="/images/approach-courtyard.jpg"
                 alt="Discussion sans détour à Paris"
+                width={960}
+                height={720}
+                sizes="(max-width: 1024px) 100vw, 42vw"
                 className="w-full aspect-[4/3] object-cover scale-105"
               />
             </ParallaxLayer>
@@ -398,9 +473,12 @@ export default function LandingPage() {
           <div className="lg:col-span-5">
             <ParallaxLayer speed={0.1}>
               <div className="rounded-[32px] overflow-hidden border border-white/10 shadow-2xl">
-                <img
+                <Image
                   src={activeSlide.image}
                   alt={activeSlide.tag}
+                  width={720}
+                  height={960}
+                  sizes="(max-width: 1024px) 100vw, 42vw"
                   className="w-full aspect-[3/4] object-cover"
                 />
               </div>
@@ -427,9 +505,12 @@ export default function LandingPage() {
             <div className="grid grid-cols-2 gap-4 pt-1">
               <ParallaxLayer speed={-0.12}>
                 <div className="rounded-[24px] overflow-hidden bg-white border border-[#E3E6EC] shadow-md">
-                  <img
+                  <Image
                     src="/images/profiles/camille.jpg"
                     alt="Camille — profil démo"
+                    width={480}
+                    height={640}
+                    sizes="(max-width: 1024px) 45vw, 240px"
                     className="w-full aspect-[3/4] object-cover"
                   />
                   <div className="p-3 text-xs font-bold">Camille, 31 · Démo</div>
@@ -437,9 +518,12 @@ export default function LandingPage() {
               </ParallaxLayer>
               <ParallaxLayer speed={0.12} className="mt-8">
                 <div className="rounded-[24px] overflow-hidden bg-white border border-[#E3E6EC] shadow-md">
-                  <img
+                  <Image
                     src={activeScenario.photo}
                     alt={activeScenario.name}
+                    width={480}
+                    height={640}
+                    sizes="(max-width: 1024px) 45vw, 240px"
                     className="w-full aspect-[3/4] object-cover"
                   />
                   <div className="p-3 flex items-center justify-between text-xs font-bold">
@@ -457,7 +541,10 @@ export default function LandingPage() {
                 <button
                   key={sc.id}
                   type="button"
-                  onClick={() => setScenarioIdx(i)}
+                  onClick={() => {
+                    setScenarioIdx(i);
+                    trackConversionEvent("scenario_switch", "/");
+                  }}
                   className={`flex-1 py-2.5 px-3 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                     scenarioIdx === i
                       ? "bg-[#111111] text-white"
@@ -662,7 +749,13 @@ export default function LandingPage() {
                 <div key={item.q} className="rounded-2xl bg-[#F5F6F8] overflow-hidden">
                   <button
                     type="button"
-                    onClick={() => setOpenFaq(open ? null : idx)}
+                    aria-expanded={open}
+                    aria-controls={`faq-panel-${idx}`}
+                    onClick={() => {
+                      const next = open ? null : idx;
+                      setOpenFaq(next);
+                      if (next !== null) trackConversionEvent("faq_open", "/");
+                    }}
                     className="w-full flex items-center justify-between gap-3 p-5 text-left font-bold text-sm cursor-pointer"
                   >
                     <span>{item.q}</span>
@@ -673,7 +766,12 @@ export default function LandingPage() {
                     />
                   </button>
                   {open && (
-                    <p className="px-5 pb-5 text-xs text-[#666B75] leading-relaxed">{item.a}</p>
+                    <p
+                      id={`faq-panel-${idx}`}
+                      className="px-5 pb-5 text-xs text-[#666B75] leading-relaxed"
+                    >
+                      {item.a}
+                    </p>
                   )}
                 </div>
               );
@@ -707,8 +805,19 @@ export default function LandingPage() {
 
           <form onSubmit={submitWaitlist} className="space-y-3 pt-2 border-t border-white/10">
             <input
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              value={waitWebsite}
+              onChange={(e) => setWaitWebsite(e.target.value)}
+              className="hidden"
+            />
+            <input
               type="email"
               required
+              aria-label="Adresse e-mail"
               placeholder="ton.email@exemple.fr"
               value={waitEmail}
               onChange={(e) => setWaitEmail(e.target.value)}
@@ -716,6 +825,7 @@ export default function LandingPage() {
             />
             <input
               type="text"
+              aria-label="Ville"
               placeholder="Ville (ex. Paris, Lyon)"
               value={waitCity}
               onChange={(e) => setWaitCity(e.target.value)}
@@ -741,11 +851,13 @@ export default function LandingPage() {
         </div>
       </section>
 
+      </main>
+
       {/* Footer */}
       <footer className="bg-[#111111] text-white border-t border-white/10 py-12">
         <div className="max-w-6xl mx-auto px-4 flex flex-wrap items-center justify-between gap-6 text-xs text-white/65">
           <NoBluffLogo size="sm" darkSurface showTagline />
-          <div className="flex flex-wrap gap-6 font-medium">
+          <div className="flex flex-wrap items-center gap-5 font-medium">
             <a href="#criteres" className="hover:text-white">
               Tes critères
             </a>
@@ -758,18 +870,40 @@ export default function LandingPage() {
             <Link href="/rejoindre" className="hover:text-white">
               Rejoindre
             </Link>
+            <Link href="/confidentialite" className="hover:text-white">
+              Confidentialité
+            </Link>
+            <Link href="/cgu" className="hover:text-white">
+              CGU
+            </Link>
+            <Link href="/mentions-legales" className="hover:text-white">
+              Mentions légales
+            </Link>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent("nobluff-open-cmp"))}
+              className="hover:text-white underline cursor-pointer"
+            >
+              Gérer mes cookies
+            </button>
           </div>
         </div>
       </footer>
 
       {/* Modal Tag Photo & Téléchargement */}
       {showDownloadModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="qr-modal-title"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+        >
           <div className="w-full max-w-md rounded-[32px] bg-white p-7 space-y-5 border border-[#E3E6EC]">
             <div className="flex items-center justify-between">
               <NoBluffLogo size="sm" />
               <button
                 type="button"
+                aria-label="Fermer la fenêtre du tag mobile"
                 onClick={() => setShowDownloadModal(false)}
                 className="p-1.5 rounded-full bg-[#F5F6F8] text-[#666B75] cursor-pointer"
               >
@@ -778,7 +912,7 @@ export default function LandingPage() {
             </div>
 
             <div className="text-center space-y-2">
-              <h3 className="font-display text-xl font-extrabold">
+              <h3 id="qr-modal-title" className="font-display text-xl font-extrabold">
                 Photographiez pour ouvrir sur mobile
               </h3>
               <p className="text-xs text-[#666B75] leading-relaxed">

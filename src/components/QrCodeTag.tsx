@@ -18,23 +18,21 @@ export function QrCodeTag({
   sublabel = "no-bluff.vercel.app/rejoindre",
   dark = false,
 }: QrCodeTagProps) {
-  const { modulesCount, cells } = useMemo(() => {
+  const { modulesCount, pathData } = useMemo(() => {
     const qr = QRCode.create(url, { errorCorrectionLevel: "M" });
     const count = qr.modules.size;
     const data = qr.modules.data;
-    const filled: Array<{ x: number; y: number }> = [];
+    const margin = 2;
+    const segments: string[] = [];
     for (let y = 0; y < count; y++) {
       for (let x = 0; x < count; x++) {
         if (data[y * count + x]) {
-          filled.push({ x, y });
+          segments.push(`M${x + margin} ${y + margin}h1v1h-1z`);
         }
       }
     }
-    return { modulesCount: count, cells: filled };
+    return { modulesCount: count + margin * 2, pathData: segments.join("") };
   }, [url]);
-
-  const margin = 2;
-  const viewSize = modulesCount + margin * 2;
 
   return (
     <div
@@ -48,22 +46,13 @@ export function QrCodeTag({
         <svg
           width={size}
           height={size}
-          viewBox={`0 0 ${viewSize} ${viewSize}`}
+          viewBox={`0 0 ${modulesCount} ${modulesCount}`}
           shapeRendering="crispEdges"
           role="img"
           aria-label={`QR code vers ${url}`}
         >
-          <rect width={viewSize} height={viewSize} fill="#FFFFFF" />
-          {cells.map((cell) => (
-            <rect
-              key={`${cell.x}-${cell.y}`}
-              x={cell.x + margin}
-              y={cell.y + margin}
-              width={1}
-              height={1}
-              fill="#111111"
-            />
-          ))}
+          <rect width={modulesCount} height={modulesCount} fill="#FFFFFF" />
+          <path d={pathData} fill="#111111" />
         </svg>
       </div>
       <div className="text-center leading-tight">

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db/schema";
 
+const startedAt = Date.now();
+
 export async function GET() {
   try {
     const db = getDb();
@@ -11,6 +13,8 @@ export async function GET() {
     return NextResponse.json({
       status: "ok",
       service: "no-bluff",
+      runtime: process.env.VERCEL ? "vercel-serverless-tmp" : "local-node",
+      uptimeSeconds: Math.round((Date.now() - startedAt) / 1000),
       timestamp: new Date().toISOString(),
     });
   } catch {
